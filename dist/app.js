@@ -1580,7 +1580,7 @@ const ANAG = { eyebrow: 'Verifica agevolazioni', agevUnder: 36, agevInline: true
 
 // Barra (%): passi regolari fino al finale (100). Chi salta il tempo di acquisto passa da fase a anagrafici.
 const steps = [
-  { id: 'finalita', progress: 7, header: { back: false }, render: finalita({ eyebrow: '' }) },
+  { id: 'finalita', progress: 7, header: { back: false }, render: finalita({ speedMascot: false }) }, // Figma v0: occhiello "Simulazione gratuita", banner senza mascotte,
   { id: 'prezzo', progress: 14, render: prezzo() },
   { id: 'importo', progress: 21, render: importo() },
   { id: 'comune', progress: 29, render: comune({ cityProof: CITY_PROOF }) },
@@ -2382,7 +2382,13 @@ __exp.default = (copy = {}) => (ctx) => {
   const mutuo = moneyField({ label: c.label, placeholder: c.placeholder, maxDigits: RULES.maxDigits, withChip: true, value: ctx.get('mutuo') });
   const toast = banner();
   toast.el.classList.add('is-tall');
-  const toastWrap = collapsible(toast.el, { eatGap: 16 });
+  // L'hint entra in cascata con gli altri elementi (data-reveal): se all'arrivo deve già esserci,
+  // il contenitore parte aperto e il testo si imposta senza animazione; dopo, apre/chiude e cambia animato.
+  const pOk0 = p != null && p >= RULES.min && p <= RULES.max;
+  const mutuo0 = ctx.get('mutuo');
+  const openAtStart = pOk0 && !(mutuo0 != null && (mutuo0 > p || mutuo0 < RULES.min || (fin === 'seconda' && mutuo0 / p >= RULES.secondaCasaMax)));
+  const toastWrap = collapsible(toast.el, { eatGap: 16, open: openAtStart });
+  let first = true;
   const cta = button('Prosegui', () => ctx.next());
   let lastPct = null;
   let shown = ctx.get('mutuo') != null;
@@ -2416,7 +2422,7 @@ __exp.default = (copy = {}) => (ctx) => {
       if (ltv <= RULES.ltvGood) state = { tone: 'blue', iconName: 'check-circle', html: `Tassi vantaggiosi<b> fino a ${euro(p * RULES.ltvGood)} (80%)</b>` };
       else if (ltv < RULES.ltvFew) state = { tone: 'grey', iconName: c.greyIcon, html: `Tassi più elevati<b> oltre i ${euro(p * RULES.ltvGood)} (80%)</b>` };
       else state = { tone: 'grey', iconName: c.greyIcon, html: `Poche soluzioni<b> oltre i ${euro(p * RULES.ltvFew)} (95%)</b>` };
-      toast.set(state, { animate: toastWrap.isOpen() });
+      toast.set(state, { animate: !first && toastWrap.isOpen() });
       toastWrap.setOpen(true);
     } else {
       toastWrap.setOpen(false);
@@ -2424,12 +2430,14 @@ __exp.default = (copy = {}) => (ctx) => {
 
     cta.setEnabled(pOk && m != null && !err);
     ctx.set('mutuo', m ?? undefined);
+    first = false;
   }
   mutuo.onInput(evaluate);
   mutuo.onBlur((v) => { if (v) shown = true; evaluate(); });
   evaluate();
 
   mutuo.el.dataset.reveal = '';
+  toastWrap.dataset.reveal = '';
   cta.dataset.reveal = '';
 
   return h('section', {},

@@ -30,7 +30,7 @@ const ANAG = { eyebrow: 'Verifica agevolazioni', agevUnder: 36, agevInline: true
 
 // Barra (%): passi regolari fino al finale (100). Chi salta il tempo di acquisto passa da fase a anagrafici.
 export const steps = [
-  { id: 'finalita', progress: 7, header: { back: false }, render: finalita({ eyebrow: '' }) },
+  { id: 'finalita', progress: 7, header: { back: false }, render: finalita({ speedMascot: false }) }, // Figma v0: occhiello "Simulazione gratuita", banner senza mascotte,
   { id: 'prezzo', progress: 14, render: prezzo() },
   { id: 'importo', progress: 21, render: importo() },
   { id: 'comune', progress: 29, render: comune({ cityProof: CITY_PROOF }) },

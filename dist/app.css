@@ -469,6 +469,10 @@ p { margin: 0; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
 }
 
+/* Un elemento a comparsa (hint) che entra in cascata: niente transizione di opacità propria,
+   altrimenti parte già visibile e "lampeggia" prima del suo turno (segnalazione Daniele 2026-12-21) */
+.collapse.reveal-item, .collapse.reveal-quick { transition: none; }
+
 /* css/steps.css */
 /* ============ Finalità ============ */
 .screen.is-finalita {
