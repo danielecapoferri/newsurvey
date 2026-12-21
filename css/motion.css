@@ -1,0 +1,67 @@
+/* ============ Transizione orizzontale tra step ============ */
+.screen.is-entering { animation: screenIn var(--screen-in, 460ms) var(--ease-out-expo) both; }
+.screen.is-leaving  { animation: screenOut var(--screen-out, 280ms) var(--ease-in) both; pointer-events: none; }
+@keyframes screenIn  { from { opacity: 0; transform: translateX(var(--dx, 28%)); } }
+/* --sy: la schermata che esce resta allo scroll in cui era, così si muove solo in orizzontale */
+@keyframes screenOut {
+  from { transform: translate(0, var(--sy, 0px)); }
+  to   { opacity: 0; transform: translate(calc(var(--dx, 28%) * -1), var(--sy, 0px)); }
+}
+
+/* ============ Prima visita: titolo "scritto" parola per parola ============ */
+.reveal-word {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(3px);
+  animation: wordIn 520ms var(--ease-out-expo) forwards;
+}
+@keyframes wordIn { to { opacity: 1; filter: blur(0); transform: none; } }
+
+.reveal-fade { opacity: 0; animation: fadeUp 420ms var(--ease-out-expo) forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Elementi sotto il titolo: stessi valori del Figma (opacity + 14px dal basso, out-expo) con un filo di blur come la reference */
+.reveal-item { opacity: 0; animation: itemIn 640ms var(--ease-out-expo) forwards; }
+@keyframes itemIn {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* Visite successive: comparsa rapida */
+.reveal-quick { animation: quickIn 200ms ease-out both; }
+@keyframes quickIn { from { opacity: 0; } }
+
+/* Elementi che compaiono/spariscono dentro lo step (toast, campi condizionali) */
+.collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .38s var(--ease-out-expo), opacity .28s ease, margin .38s var(--ease-out-expo);
+}
+.collapse > .collapse-inner { min-height: 0; overflow: hidden; }
+.collapse.is-collapsed { grid-template-rows: 0fr; opacity: 0; }
+/* Il gap del contenitore flex resta: lo compensiamo quando è chiuso */
+.collapse.is-collapsed.eat-gap-16 { margin-top: -16px; }
+.collapse.is-collapsed.eat-gap-24 { margin-top: -24px; }
+.collapse.is-collapsed.eat-gap-8  { margin-top: -8px; }
+
+/* Cambio testo negli hint (toast tassi, agevolazioni): come l'hint dell'app (reference 2026-12-18).
+   Il testo vecchio scivola di poco verso destra e sparisce, il nuovo arriva da sinistra e compare:
+   stesso verso, in sequenza (prima esce il vecchio, poi entra il nuovo), niente sfocatura. */
+.swap-out { animation: swapOut 120ms cubic-bezier(0.4, 0, 1, 1) both; }
+.swap-in  { animation: swapIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; } /* parte solo quando il vecchio è sparito: mai sovrapposti */
+@keyframes swapOut { to { opacity: 0; transform: translateX(8px); } }
+@keyframes swapIn  { from { opacity: 0; transform: translateX(-10px); } }
+.icon-swap-in { animation: iconIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+@keyframes iconIn { from { opacity: 0; transform: translateX(-6px) scale(.9); } }
+.icon-swap-out { animation: iconOut 120ms cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes iconOut { to { opacity: 0; transform: translateX(6px) scale(.9); } }
+
+/* Errore: piccolo shake sul feedback quando compare */
+.tf-feedback.is-new { animation: fbIn 260ms var(--ease-out-expo) both; }
+@keyframes fbIn { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

@@ -1,0 +1,4 @@
+.DS_Store
+__pycache__/
+# copie locali di versioni precedenti (la storia ora la tiene git)
+_versioni/

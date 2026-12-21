@@ -1,0 +1,15 @@
+/* ============ Header con logo (Figma v0, 15746:52491) ============
+   Logo "Immobiliare.it Mutui" 40 px sopra la riga della barra (20 px), 20 px tra barra e titolo.
+   Header NON fisso (decisione Daniele 2026-12-21): fa parte della pagina e scorre via con il resto,
+   anche quando si apre la tastiera. Nessun separatore sotto l'header. */
+:root { --header-h: 64px; /* 4 + 40 logo + 20 barra */ }
+.app-header {
+  position: relative;
+  padding: 4px var(--gutter) 0;
+}
+#app:has(.app-header:not(.is-hidden)) { padding-top: 0; }
+.hdr-logo { display: block; height: 40px; }
+/* nel Figma il componente è spostato di 6,4 px a sinistra dentro il riquadro del logo */
+.hdr-logo img { width: 92px; height: 40px; margin-left: -6.4px; }
+/* 20 tra barra e titolo (prima 24) */
+.screen { padding-top: 20px; }

@@ -1,0 +1,80 @@
+/* ============ VERSIONE 3 (Figma 15674:46324) ============
+   Riepilogo intestatari + modale full page. Classi nuove (pi-*, fm-*, hf-*): le altre versioni non le usano. */
+
+/* ---------- Riepilogo "Per chi calcoliamo la rata?" ---------- */
+.pi-card {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  width: 100%; padding: 16px; box-sizing: border-box;
+  border: 1px solid var(--border-low); border-radius: 15px; background: var(--bg-main);
+  text-align: left; transition: background-color .2s ease, border-color .2s ease, transform .12s ease;
+}
+.pi-card:active:not(:disabled) { transform: scale(.985); }
+.pi-card img { flex: none; width: 24px; height: 24px; }
+.pi-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pi-label { font-size: 13px; line-height: 20px; color: var(--content-main-medium); }
+.pi-value { font-size: 16px; line-height: 26px; font-weight: 500; color: var(--content-main-high); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pi-card.is-empty .pi-value { color: var(--content-main-low); }
+.pi-card:disabled { background: var(--bg-disabled); border-color: transparent; cursor: default; }
+.pi-card:disabled .pi-label, .pi-card:disabled .pi-value { color: var(--content-disabled); }
+
+/* ---------- Modale full page ---------- */
+html.fm-lock, html.fm-lock body { overflow: hidden; }
+.fm {
+  position: fixed; inset: 0; z-index: 15;
+  margin: 0 auto; width: 100%; max-width: var(--max-w);
+  display: flex; flex-direction: column;
+  background: var(--bg-main);
+  transform: translateY(100%);
+  transition: transform .42s var(--ease-sheet);
+}
+.fm.is-open { transform: translateY(0); }
+.fm-head {
+  position: relative; flex: none; z-index: 1;
+  padding: 24px var(--gutter) 8px;
+  background: rgba(245, 247, 249, .8);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.fm-title { font-size: 20px; line-height: 32px; font-weight: 500; color: var(--content-main-high); padding-right: 32px; }
+.fm-sub { font-size: 14px; line-height: 24px; color: var(--content-main-medium); }
+.fm-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.fm-close img { width: 24px; height: 24px; }
+.fm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 24px var(--gutter) 32px; }
+.fm-foot {
+  flex: none; padding: 12px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-main); background: var(--bg-main);
+}
+.btn.fm-cta { height: 44px; padding: 9px 16px; border-radius: 5px; }
+
+/* ---------- Campi del modale ---------- */
+.hf { display: flex; flex-direction: column; gap: 24px; }
+.hf-group { display: flex; flex-direction: column; gap: 8px; }
+.hf-names { display: flex; flex-direction: column; gap: 16px; }
+.hf-names > .hf-group { gap: 8px; }
+.hf-label { display: flex; align-items: center; font-size: 16px; line-height: 26px; color: var(--content-main-medium); }
+.hf-label.is-small { font-size: 14px; line-height: 24px; }
+.hf-sub { font-size: 14px; line-height: 24px; color: var(--content-main-low); }
+/* freccetta accanto alle sezioni ancora da compilare (Figma "Animated chevron"): tutte animate, spariscono quando la sezione è completa */
+.hf-chev { flex: none; width: 20px; height: 20px; margin-right: 0; overflow: hidden; transition: width .25s ease, opacity .2s ease; }
+.hf-chev img { display: block; width: 20px; height: 20px; transform: translateX(-2.5px); will-change: transform; }
+.hf-label.is-done .hf-chev { width: 0; opacity: 0; }
+.hf-label:not(.is-done) .hf-chev img { animation: hf-nudge 1s linear infinite; }
+/* Movimento misurato sul video dell'app (60 fps, 2026-12-21): avanti e indietro senza pause, ~5 px, 1 s a ciclo,
+   velocità costante con un rallentamento appena accennato nelle due inversioni */
+@keyframes hf-nudge {
+  0% { transform: translate3d(-2.5px, 0, 0); }
+  4% { transform: translate3d(-2.42px, 0, 0); }
+  46% { transform: translate3d(2.32px, 0, 0); }
+  50% { transform: translate3d(2.4px, 0, 0); }
+  54% { transform: translate3d(2.32px, 0, 0); }
+  96% { transform: translate3d(-2.42px, 0, 0); }
+  100% { transform: translate3d(-2.5px, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .hf-label .hf-chev img { animation: none; } }
+.hf-divider { height: 1px; background: var(--border-main); }
+.hf-chapter-title { font-size: 16px; line-height: 26px; font-weight: 500; color: var(--content-main-high); }
+.hf-chapter-sub { font-size: 14px; line-height: 24px; color: var(--content-main-medium); }
+.hf .sel-row.gap-16 { gap: 16px; }
+/* email valida: spunta blu al posto della x */
+.tf-valid { display: none; flex: none; width: 24px; height: 24px; }
+.tf.is-valid .tf-valid { display: block; }
+.tf.is-valid .tf-clear { display: none; }

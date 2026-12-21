@@ -1,0 +1,73 @@
+/* ============ VERSIONE 2 (Figma 15469:26211) ============
+   Tutto confinato sotto html[data-variant="v2"]: le altre versioni non cambiano. */
+
+/* Testata: mascotte nel cerchio + occhiello e titolo (titolo 20/32 come nel Figma) */
+html[data-variant="v2"] .intro-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; } /* Figma: allineata in alto */
+html[data-variant="v2"] .intro-row .intro { flex: 1; min-width: 0; }
+html[data-variant="v2"] .title { font-size: 20px; line-height: 32px; }
+html[data-variant="v2"] .mascot {
+  width: 56px; height: 56px; flex: none;
+  border-radius: 50%; overflow: hidden;
+  background: var(--bg-primary-low);
+}
+html[data-variant="v2"] .mascot img { width: 56px; height: 56px; }
+/* finale: mascotte a livelli (js/components/mascot-c.js), inquadratura 96×96 con il cerchio a 20,20 */
+html[data-variant="v2"] .mascot .mc { position: relative; width: 56px; height: 56px; }
+html[data-variant="v2"] .mascot .mc-layer { position: absolute; left: -20px; top: -20px; width: 96px; height: 96px; max-width: none; transform-origin: 0 0; }
+html[data-variant="v2"] .mascot .mc-mask { -webkit-mask-size: 96px 96px; mask-size: 96px 96px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+html[data-variant="v2"] .mascot .mc-mask > img { left: 0; top: 0; }
+
+/* Finalità: banner senza mascotte (padding 12/20 del Figma) */
+html[data-variant="v2"] .speed.no-mascot { padding: 12px 20px; }
+
+/* Finalità: "Più di 500 mila utenti supportati" con i cuori che salgono da dietro il cuore */
+.users-proof { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.up-icon { position: relative; width: 24px; height: 24px; flex: none; }
+.up-icon > img { position: absolute; inset: 0; width: 24px; height: 24px; }
+.up-badge { z-index: 2; }
+.up-text { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-main-high); white-space: nowrap; }
+/* Contenitore "Cuori / loop" (60x120): nel Figma sta 18 px a sinistra e 93,9 px sopra il cuore.
+   Le animazioni sono quelle di .sp-heart (stesso ritmo); i cuori v2 hanno partenze spostate di (0,5; 3) px */
+.up-hearts { position: absolute; left: -18px; top: -93.89px; width: 60px; height: 120px; pointer-events: none; z-index: 1; transform: translate(0.5px, 3px); }
+.up-heart.a { left: 22.43px; top: 93.64px; width: 13.391px; height: 11.68px; }
+.up-heart.b { left: 27.91px; top: 42.68px; width: 11.924px; height: 10.4px; }
+.up-heart.c { left: 29.43px; top: 41.13px; width: 16.51px; height: 14.4px; }
+.up-heart.d { left: 25.43px; top: 60.21px; width: 14.4px; height: 12.56px; }
+.up-heart.e { left: 17.5px; top: 53.91px; width: 12.566px; height: 10.96px; }
+
+/* ---------- Passaggio tra step ----------
+   La schermata non scorre tutta come un carosello: il cerchio della mascotte resta dov'è e cambia in dissolvenza,
+   i contenuti di quella che esce scivolano di 20 px verso il lato opposto e spariscono, quelli nuovi arrivano a cascata
+   (js/core/motion.js, playIntroV2). --dir: 1 avanti, -1 indietro. */
+/* schermate trasparenti: quella nuova non copre di colpo quella che esce, le due si incrociano in dissolvenza */
+html[data-variant="v2"] .screen { background: transparent; }
+html[data-variant="v2"] .screen.is-entering { animation: none; }
+html[data-variant="v2"] .screen.is-leaving { animation: v2ScreenOut 180ms var(--ease-in) both; }
+html[data-variant="v2"] .screen.is-leaving [data-intro-text],
+html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 180ms var(--ease-in) both; }
+@keyframes v2ScreenOut {
+  from { opacity: 1; transform: translate(0, var(--sy, 0px)); }
+  to   { opacity: 0; transform: translate(0, var(--sy, 0px)); }
+}
+@keyframes v2ItemOut {
+  to { transform: translateX(calc(var(--dir, 1) * -20px)); filter: blur(2px); }
+}
+
+/* ---------- Sirena del 100% (v2): l'emoji 🚨 vera, con la lampada che gira dentro ----------
+   Il giro è disegnato su una tela a partire dai pixel dell'emoji del telefono (js/components/siren-native.js):
+   la tela sta sopra l'emoji solo durante il giro, poi torna l'emoji vera.
+   Versioni precedenti: emoji con oscillazione (3069ae8 / sito-v2 15d47cc), emoji con fascia di luce sopra (3007c91 / 0c2129d),
+   sirena ridisegnata in vettoriale (mai pubblicata, js/components/siren.js). */
+.siren { display: inline-flex; position: relative; line-height: 1; }
+.siren-emoji { display: inline-block; }
+.siren-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* misura sempre fissa (richiesta Daniele): niente rimbalzo d'entrata, solo una comparsa breve e poi il giro della lampada */
+.siren.is-new { animation: sirenIn 160ms ease-out both; }
+@keyframes sirenIn { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-variant="v2"] .screen.is-leaving,
+  html[data-variant="v2"] .screen.is-leaving [data-intro-text],
+  html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
+  .siren.is-new { animation: none; }
+}
