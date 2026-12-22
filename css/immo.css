@@ -1,24 +1,21 @@
-/* ============ VERSIONE 2 (Figma 15469:26211) ============
-   Tutto confinato sotto html[data-variant="v2"]: le altre versioni non cambiano. */
+/* ============ UI IMMO (Figma "v0 / immo" 15836:291748) ============
+   Tutto confinato sotto html[data-ui="immo"]: Standard e Testo digitato non cambiano. */
 
 /* Testata: mascotte nel cerchio + occhiello e titolo (titolo 20/32 come nel Figma) */
-html[data-variant="v2"] .intro-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; } /* Figma: allineata in alto */
-html[data-variant="v2"] .intro-row .intro { flex: 1; min-width: 0; }
-html[data-variant="v2"] .title { font-size: 20px; line-height: 32px; }
-html[data-variant="v2"] .mascot {
+html[data-ui="immo"] .intro-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; } /* Figma: allineata in alto */
+html[data-ui="immo"] .intro-row .intro { flex: 1; min-width: 0; }
+html[data-ui="immo"] .title { font-size: 20px; line-height: 32px; }
+html[data-ui="immo"] .mascot {
   width: 56px; height: 56px; flex: none;
   border-radius: 50%; overflow: hidden;
   background: var(--bg-primary-low);
 }
-html[data-variant="v2"] .mascot img { width: 56px; height: 56px; }
+html[data-ui="immo"] .mascot img { width: 56px; height: 56px; }
 /* finale: mascotte a livelli (js/components/mascot-c.js), inquadratura 96×96 con il cerchio a 20,20 */
-html[data-variant="v2"] .mascot .mc { position: relative; width: 56px; height: 56px; }
-html[data-variant="v2"] .mascot .mc-layer { position: absolute; left: -20px; top: -20px; width: 96px; height: 96px; max-width: none; transform-origin: 0 0; }
-html[data-variant="v2"] .mascot .mc-mask { -webkit-mask-size: 96px 96px; mask-size: 96px 96px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-html[data-variant="v2"] .mascot .mc-mask > img { left: 0; top: 0; }
-
-/* Finalità: banner senza mascotte (padding 12/20 del Figma) */
-html[data-variant="v2"] .speed.no-mascot { padding: 12px 20px; }
+html[data-ui="immo"] .mascot .mc { position: relative; width: 56px; height: 56px; }
+html[data-ui="immo"] .mascot .mc-layer { position: absolute; left: -20px; top: -20px; width: 96px; height: 96px; max-width: none; transform-origin: 0 0; }
+html[data-ui="immo"] .mascot .mc-mask { -webkit-mask-size: 96px 96px; mask-size: 96px 96px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+html[data-ui="immo"] .mascot .mc-mask > img { left: 0; top: 0; }
 
 /* Finalità: "Più di 500 mila utenti supportati" con i cuori che salgono da dietro il cuore */
 .users-proof { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
@@ -40,11 +37,11 @@ html[data-variant="v2"] .speed.no-mascot { padding: 12px 20px; }
    i contenuti di quella che esce scivolano di 20 px verso il lato opposto e spariscono, quelli nuovi arrivano a cascata
    (js/core/motion.js, playIntroV2). --dir: 1 avanti, -1 indietro. */
 /* schermate trasparenti: quella nuova non copre di colpo quella che esce, le due si incrociano in dissolvenza */
-html[data-variant="v2"] .screen { background: transparent; }
-html[data-variant="v2"] .screen.is-entering { animation: none; }
-html[data-variant="v2"] .screen.is-leaving { animation: v2ScreenOut 180ms var(--ease-in) both; }
-html[data-variant="v2"] .screen.is-leaving [data-intro-text],
-html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 180ms var(--ease-in) both; }
+html[data-ui="immo"] .screen { background: transparent; }
+html[data-ui="immo"] .screen.is-entering { animation: none; }
+html[data-ui="immo"] .screen.is-leaving { animation: v2ScreenOut 180ms var(--ease-in) both; }
+html[data-ui="immo"] .screen.is-leaving [data-intro-text],
+html[data-ui="immo"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 180ms var(--ease-in) both; }
 @keyframes v2ScreenOut {
   from { opacity: 1; transform: translate(0, var(--sy, 0px)); }
   to   { opacity: 0; transform: translate(0, var(--sy, 0px)); }
@@ -66,8 +63,16 @@ html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 
 @keyframes sirenIn { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-variant="v2"] .screen.is-leaving,
-  html[data-variant="v2"] .screen.is-leaving [data-intro-text],
-  html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
+  html[data-ui="immo"] .screen.is-leaving,
+  html[data-ui="immo"] .screen.is-leaving [data-intro-text],
+  html[data-ui="immo"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
   .siren.is-new { animation: none; }
 }
+
+/* ---------- Header con logo esteso ----------
+   8 + 30 logo + 4 + 20 barra, poi 24 fino al titolo (Figma) */
+html[data-ui="immo"] { --header-h: 62px; }
+html[data-ui="immo"] .app-header { padding-top: 8px; }
+html[data-ui="immo"] .hdr-logo { height: 34px; }
+html[data-ui="immo"] .hdr-logo img { margin-left: -4.8px; }
+html[data-ui="immo"] .screen { padding-top: 24px; }

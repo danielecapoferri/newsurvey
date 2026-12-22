@@ -602,14 +602,15 @@ p { margin: 0; }
 
 /* Design del 2026-12-21 (Figma 15726:114735): card con bordo e ombra leggera + pillola rosa in basso */
 .gain-card {
-  margin-top: 3px; /* Figma: card a 34 px dalla barra (le intro degli altri step stanno a 31) */
   padding: 20px 20px 24px; border: 1px solid var(--border-low); border-radius: 20px; background: var(--bg-main);
   box-shadow: 0 2px 8px rgba(36, 41, 47, .08), 0 1px 2px rgba(36, 41, 47, .08);
 }
+.gain-card .title { font-size: 20px; line-height: 32px; }
 .gp-row { display: flex; justify-content: center; }
+.gp-row > .sp-banner { width: 100%; }
 .gp-pill {
   display: inline-flex; padding: 8px 16px 8px 14px; border-radius: 100px;
-  background: #fdf1f2; border: 1px solid #fdf1f2; /* background/support/secondary-low */
+  background: var(--bg-alt-low); /* Figma 15836:295482: grigia, prima era rosa */
 }
 .gp-pill .users-proof { width: auto; }
 /* nel Figma i cuoricini partono 6 px più in alto che nella Finalità v2 (contenitore a -100 px dal cuore) */
@@ -620,9 +621,9 @@ p { margin: 0; }
   display: flex; align-items: center; gap: 16px;
   height: 76px; padding: 0 16px;
   border-radius: var(--r-card);
-  background: var(--bg-primary-low);
+  background: var(--bg-alt-low);
 }
-.sp-title { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-primary); }
+.sp-title { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-main-high); }
 .sp-text { font-size: 13px; line-height: 20px; color: var(--content-main-medium); }
 
 /* Mascotte con i cuori (layer del Figma, stesse posizioni) */
@@ -714,81 +715,8 @@ p { margin: 0; }
 .tf.is-valid .tf-valid { display: block; }
 /* nel Figma con l'email valida restano sia la spunta sia la X (css/v3.css la nasconde: lì è un'altra scelta) */
 .tf.is-valid.has-value .tf-clear { display: block; }
-
-/* css/v2.css */
-/* ============ VERSIONE 2 (Figma 15469:26211) ============
-   Tutto confinato sotto html[data-variant="v2"]: le altre versioni non cambiano. */
-
-/* Testata: mascotte nel cerchio + occhiello e titolo (titolo 20/32 come nel Figma) */
-html[data-variant="v2"] .intro-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; } /* Figma: allineata in alto */
-html[data-variant="v2"] .intro-row .intro { flex: 1; min-width: 0; }
-html[data-variant="v2"] .title { font-size: 20px; line-height: 32px; }
-html[data-variant="v2"] .mascot {
-  width: 56px; height: 56px; flex: none;
-  border-radius: 50%; overflow: hidden;
-  background: var(--bg-primary-low);
-}
-html[data-variant="v2"] .mascot img { width: 56px; height: 56px; }
-/* finale: mascotte a livelli (js/components/mascot-c.js), inquadratura 96×96 con il cerchio a 20,20 */
-html[data-variant="v2"] .mascot .mc { position: relative; width: 56px; height: 56px; }
-html[data-variant="v2"] .mascot .mc-layer { position: absolute; left: -20px; top: -20px; width: 96px; height: 96px; max-width: none; transform-origin: 0 0; }
-html[data-variant="v2"] .mascot .mc-mask { -webkit-mask-size: 96px 96px; mask-size: 96px 96px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-html[data-variant="v2"] .mascot .mc-mask > img { left: 0; top: 0; }
-
-/* Finalità: banner senza mascotte (padding 12/20 del Figma) */
-html[data-variant="v2"] .speed.no-mascot { padding: 12px 20px; }
-
-/* Finalità: "Più di 500 mila utenti supportati" con i cuori che salgono da dietro il cuore */
-.users-proof { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
-.up-icon { position: relative; width: 24px; height: 24px; flex: none; }
-.up-icon > img { position: absolute; inset: 0; width: 24px; height: 24px; }
-.up-badge { z-index: 2; }
-.up-text { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-main-high); white-space: nowrap; }
-/* Contenitore "Cuori / loop" (60x120): nel Figma sta 18 px a sinistra e 93,9 px sopra il cuore.
-   Le animazioni sono quelle di .sp-heart (stesso ritmo); i cuori v2 hanno partenze spostate di (0,5; 3) px */
-.up-hearts { position: absolute; left: -18px; top: -93.89px; width: 60px; height: 120px; pointer-events: none; z-index: 1; transform: translate(0.5px, 3px); }
-.up-heart.a { left: 22.43px; top: 93.64px; width: 13.391px; height: 11.68px; }
-.up-heart.b { left: 27.91px; top: 42.68px; width: 11.924px; height: 10.4px; }
-.up-heart.c { left: 29.43px; top: 41.13px; width: 16.51px; height: 14.4px; }
-.up-heart.d { left: 25.43px; top: 60.21px; width: 14.4px; height: 12.56px; }
-.up-heart.e { left: 17.5px; top: 53.91px; width: 12.566px; height: 10.96px; }
-
-/* ---------- Passaggio tra step ----------
-   La schermata non scorre tutta come un carosello: il cerchio della mascotte resta dov'è e cambia in dissolvenza,
-   i contenuti di quella che esce scivolano di 20 px verso il lato opposto e spariscono, quelli nuovi arrivano a cascata
-   (js/core/motion.js, playIntroV2). --dir: 1 avanti, -1 indietro. */
-/* schermate trasparenti: quella nuova non copre di colpo quella che esce, le due si incrociano in dissolvenza */
-html[data-variant="v2"] .screen { background: transparent; }
-html[data-variant="v2"] .screen.is-entering { animation: none; }
-html[data-variant="v2"] .screen.is-leaving { animation: v2ScreenOut 180ms var(--ease-in) both; }
-html[data-variant="v2"] .screen.is-leaving [data-intro-text],
-html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 180ms var(--ease-in) both; }
-@keyframes v2ScreenOut {
-  from { opacity: 1; transform: translate(0, var(--sy, 0px)); }
-  to   { opacity: 0; transform: translate(0, var(--sy, 0px)); }
-}
-@keyframes v2ItemOut {
-  to { transform: translateX(calc(var(--dir, 1) * -20px)); filter: blur(2px); }
-}
-
-/* ---------- Sirena del 100% (v2): l'emoji 🚨 vera, con la lampada che gira dentro ----------
-   Il giro è disegnato su una tela a partire dai pixel dell'emoji del telefono (js/components/siren-native.js):
-   la tela sta sopra l'emoji solo durante il giro, poi torna l'emoji vera.
-   Versioni precedenti: emoji con oscillazione (3069ae8 / sito-v2 15d47cc), emoji con fascia di luce sopra (3007c91 / 0c2129d),
-   sirena ridisegnata in vettoriale (mai pubblicata, js/components/siren.js). */
-.siren { display: inline-flex; position: relative; line-height: 1; }
-.siren-emoji { display: inline-block; }
-.siren-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
-/* misura sempre fissa (richiesta Daniele): niente rimbalzo d'entrata, solo una comparsa breve e poi il giro della lampada */
-.siren.is-new { animation: sirenIn 160ms ease-out both; }
-@keyframes sirenIn { from { opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-variant="v2"] .screen.is-leaving,
-  html[data-variant="v2"] .screen.is-leaving [data-intro-text],
-  html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
-  .siren.is-new { animation: none; }
-}
+/* nella modale invece resta solo la spunta (Figma 15836:297245) */
+.fm .tf.is-valid.has-value .tf-clear { display: none; }
 
 /* css/v3.css */
 /* ============ VERSIONE 3 (Figma 15674:46324) ============
@@ -797,7 +725,7 @@ html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 
 /* ---------- Riepilogo "Per chi calcoliamo la rata?" ---------- */
 .pi-card {
   display: flex; align-items: center; justify-content: center; gap: 16px;
-  width: 100%; padding: 16px; box-sizing: border-box;
+  width: 100%; padding: 15px; /* 16 meno il bordo: card da 82 come nel Figma */ box-sizing: border-box;
   border: 1px solid var(--border-low); border-radius: 15px; background: var(--bg-main);
   text-align: left; transition: background-color .2s ease, border-color .2s ease, transform .12s ease;
 }
@@ -885,12 +813,92 @@ html.fm-lock, html.fm-lock body { overflow: hidden; }
 #app:has(.app-header:not(.is-hidden)) { padding-top: 0; }
 .hdr-logo { display: block; height: 40px; }
 /* nel Figma il componente è spostato di 6,4 px a sinistra dentro il riquadro del logo */
-.hdr-logo img { width: 92px; height: 40px; margin-left: -6.4px; }
+.hdr-logo img { max-width: none; margin-left: -6.4px; }
 /* 20 tra barra e titolo (prima 24) */
 .screen { padding-top: 20px; }
 
-/* css/version-switcher.css */
-/* SELETTORE VERSIONI: strumento interno, volutamente fuori dal design system del survey.
+/* css/immo.css */
+/* ============ UI IMMO (Figma "v0 / immo" 15836:291748) ============
+   Tutto confinato sotto html[data-ui="immo"]: Standard e Testo digitato non cambiano. */
+
+/* Testata: mascotte nel cerchio + occhiello e titolo (titolo 20/32 come nel Figma) */
+html[data-ui="immo"] .intro-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; } /* Figma: allineata in alto */
+html[data-ui="immo"] .intro-row .intro { flex: 1; min-width: 0; }
+html[data-ui="immo"] .title { font-size: 20px; line-height: 32px; }
+html[data-ui="immo"] .mascot {
+  width: 56px; height: 56px; flex: none;
+  border-radius: 50%; overflow: hidden;
+  background: var(--bg-primary-low);
+}
+html[data-ui="immo"] .mascot img { width: 56px; height: 56px; }
+/* finale: mascotte a livelli (js/components/mascot-c.js), inquadratura 96×96 con il cerchio a 20,20 */
+html[data-ui="immo"] .mascot .mc { position: relative; width: 56px; height: 56px; }
+html[data-ui="immo"] .mascot .mc-layer { position: absolute; left: -20px; top: -20px; width: 96px; height: 96px; max-width: none; transform-origin: 0 0; }
+html[data-ui="immo"] .mascot .mc-mask { -webkit-mask-size: 96px 96px; mask-size: 96px 96px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+html[data-ui="immo"] .mascot .mc-mask > img { left: 0; top: 0; }
+
+/* Finalità: "Più di 500 mila utenti supportati" con i cuori che salgono da dietro il cuore */
+.users-proof { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.up-icon { position: relative; width: 24px; height: 24px; flex: none; }
+.up-icon > img { position: absolute; inset: 0; width: 24px; height: 24px; }
+.up-badge { z-index: 2; }
+.up-text { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-main-high); white-space: nowrap; }
+/* Contenitore "Cuori / loop" (60x120): nel Figma sta 18 px a sinistra e 93,9 px sopra il cuore.
+   Le animazioni sono quelle di .sp-heart (stesso ritmo); i cuori v2 hanno partenze spostate di (0,5; 3) px */
+.up-hearts { position: absolute; left: -18px; top: -93.89px; width: 60px; height: 120px; pointer-events: none; z-index: 1; transform: translate(0.5px, 3px); }
+.up-heart.a { left: 22.43px; top: 93.64px; width: 13.391px; height: 11.68px; }
+.up-heart.b { left: 27.91px; top: 42.68px; width: 11.924px; height: 10.4px; }
+.up-heart.c { left: 29.43px; top: 41.13px; width: 16.51px; height: 14.4px; }
+.up-heart.d { left: 25.43px; top: 60.21px; width: 14.4px; height: 12.56px; }
+.up-heart.e { left: 17.5px; top: 53.91px; width: 12.566px; height: 10.96px; }
+
+/* ---------- Passaggio tra step ----------
+   La schermata non scorre tutta come un carosello: il cerchio della mascotte resta dov'è e cambia in dissolvenza,
+   i contenuti di quella che esce scivolano di 20 px verso il lato opposto e spariscono, quelli nuovi arrivano a cascata
+   (js/core/motion.js, playIntroV2). --dir: 1 avanti, -1 indietro. */
+/* schermate trasparenti: quella nuova non copre di colpo quella che esce, le due si incrociano in dissolvenza */
+html[data-ui="immo"] .screen { background: transparent; }
+html[data-ui="immo"] .screen.is-entering { animation: none; }
+html[data-ui="immo"] .screen.is-leaving { animation: v2ScreenOut 180ms var(--ease-in) both; }
+html[data-ui="immo"] .screen.is-leaving [data-intro-text],
+html[data-ui="immo"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 180ms var(--ease-in) both; }
+@keyframes v2ScreenOut {
+  from { opacity: 1; transform: translate(0, var(--sy, 0px)); }
+  to   { opacity: 0; transform: translate(0, var(--sy, 0px)); }
+}
+@keyframes v2ItemOut {
+  to { transform: translateX(calc(var(--dir, 1) * -20px)); filter: blur(2px); }
+}
+
+/* ---------- Sirena del 100% (v2): l'emoji 🚨 vera, con la lampada che gira dentro ----------
+   Il giro è disegnato su una tela a partire dai pixel dell'emoji del telefono (js/components/siren-native.js):
+   la tela sta sopra l'emoji solo durante il giro, poi torna l'emoji vera.
+   Versioni precedenti: emoji con oscillazione (3069ae8 / sito-v2 15d47cc), emoji con fascia di luce sopra (3007c91 / 0c2129d),
+   sirena ridisegnata in vettoriale (mai pubblicata, js/components/siren.js). */
+.siren { display: inline-flex; position: relative; line-height: 1; }
+.siren-emoji { display: inline-block; }
+.siren-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* misura sempre fissa (richiesta Daniele): niente rimbalzo d'entrata, solo una comparsa breve e poi il giro della lampada */
+.siren.is-new { animation: sirenIn 160ms ease-out both; }
+@keyframes sirenIn { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui="immo"] .screen.is-leaving,
+  html[data-ui="immo"] .screen.is-leaving [data-intro-text],
+  html[data-ui="immo"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
+  .siren.is-new { animation: none; }
+}
+
+/* ---------- Header con logo esteso ----------
+   8 + 30 logo + 4 + 20 barra, poi 24 fino al titolo (Figma) */
+html[data-ui="immo"] { --header-h: 62px; }
+html[data-ui="immo"] .app-header { padding-top: 8px; }
+html[data-ui="immo"] .hdr-logo { height: 34px; }
+html[data-ui="immo"] .hdr-logo img { margin-left: -4.8px; }
+html[data-ui="immo"] .screen { padding-top: 24px; }
+
+/* css/config-panel.css */
+/* PANNELLO DI CONFIGURAZIONE: strumento interno, volutamente fuori dal design system del survey.
    Dark mode in stile Claude: grafite calda, testo crema, accento corallo, titolo graziato. */
 
 /* il long press non deve selezionare testo né aprire il menu delle immagini (i campi restano normali) */
@@ -917,54 +925,61 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .vs-root.is-open .vs-scrim { opacity: 1; }
 
 .vs-sheet {
-  position: absolute; left: 50%; bottom: 0; width: 100%; max-width: 768px;
+  position: absolute; left: 50%; bottom: 0; width: 100%; max-width: 768px; max-height: 92dvh;
   translate: -50% 0;
-  box-sizing: border-box;
-  padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+  box-sizing: border-box; display: flex; flex-direction: column;
   background: var(--vs-bg); color: var(--vs-text);
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
   transform: translateY(105%);
   transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
-  touch-action: none;
 }
 .vs-root.is-open .vs-sheet { transform: translateY(0); }
 
-.vs-handle { width: 36px; height: 5px; border-radius: 3px; background: rgba(245, 244, 238, 0.22); margin: 0 auto 18px; }
-
-.vs-eyebrow {
-  margin: 0 4px 4px; font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--vs-accent); font-weight: 600;
-}
+.vs-grip { flex: none; padding: 10px 20px 14px; touch-action: none; }
+.vs-handle { width: 36px; height: 5px; border-radius: 3px; background: rgba(245, 244, 238, 0.22); margin: 0 auto 14px; }
 .vs-title {
-  margin: 0 4px 18px; font-family: "Iowan Old Style", "Palatino", Georgia, "Times New Roman", serif;
-  font-weight: 400; font-size: 26px; line-height: 32px; letter-spacing: -0.01em; color: var(--vs-text);
+  margin: 0; font-family: "Iowan Old Style", "Palatino", Georgia, "Times New Roman", serif;
+  font-weight: 400; font-size: 24px; line-height: 30px; letter-spacing: -0.01em; color: var(--vs-text);
 }
 
-.vs-list { display: flex; flex-direction: column; gap: 6px; }
+.vs-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 18px; }
+.vs-body > * { flex: none; }
+.vs-label { margin: 0 4px 8px; font-size: 13px; line-height: 18px; color: var(--vs-muted); }
 
+/* scelte: segmenti affiancati, o griglia 2x2 quando sono quattro */
+.vs-choice { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--vs-row); }
+.vs-choice.is-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.vs-opt {
+  flex: 1 1 0; min-height: 44px; padding: 0 6px; border-radius: 10px;
+  font-size: 15px; line-height: 20px; color: var(--vs-muted); text-align: center;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.vs-opt:active { background: var(--vs-row-press); }
+.vs-opt.is-on { background: var(--vs-accent); color: #1f1e1d; font-weight: 600; }
+
+.vs-foot { flex: none; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--vs-line); display: flex; flex-direction: column; gap: 8px; }
+.vs-pair { display: flex; gap: 8px; }
+.vs-btn, .vs-apply { min-height: 46px; border-radius: 12px; font-size: 15px; line-height: 20px; text-align: center; }
+.vs-btn { flex: 1; background: var(--vs-row); color: var(--vs-text); }
+.vs-btn:active { background: var(--vs-row-press); }
+.vs-apply { width: 100%; background: var(--vs-text); color: #1f1e1d; font-weight: 600; }
+.vs-btn:disabled, .vs-apply:disabled { opacity: 0.4; cursor: default; }
+
+/* versioni precedenti, chiuse di default */
+.vs-old { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 4px; font-size: 15px; color: var(--vs-muted); }
+.vs-old .vs-arrow { transition: transform 180ms ease; }
+.vs-old[aria-expanded="true"] .vs-arrow { transform: rotate(90deg); }
+.vs-list { display: flex; flex-direction: column; gap: 6px; margin-top: -10px; }
+.vs-list[hidden] { display: none; }
 .vs-row {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px;
-  box-sizing: border-box; border: 1px solid transparent; border-radius: 14px;
-  background: var(--vs-row); color: var(--vs-text); font: inherit; text-align: left; cursor: pointer;
-  transition: background-color 120ms ease, transform 120ms ease;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px;
+  border-radius: 12px; background: var(--vs-row); color: var(--vs-text); text-align: left;
 }
-.vs-row:active, .vs-row.is-going { background: var(--vs-row-press); transform: scale(0.985); }
-.vs-row.is-current { border-color: rgba(217, 119, 87, 0.55); background: rgba(217, 119, 87, 0.1); }
-
-.vs-name { min-width: 40px; font-size: 16px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.vs-row.is-current .vs-name { color: var(--vs-accent); }
-.vs-desc { flex: 1; font-size: 15px; line-height: 22px; color: var(--vs-muted); }
-.vs-row.is-current .vs-desc { color: var(--vs-text); }
+.vs-row:active { background: var(--vs-row-press); }
+.vs-name { min-width: 36px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vs-desc { flex: 1; font-size: 15px; color: var(--vs-muted); }
 .vs-arrow { display: flex; color: var(--vs-muted); }
-.vs-tag {
-  padding: 2px 8px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 600;
-  background: var(--vs-accent); color: #1f1e1d;
-}
-
-.vs-sep { height: 1px; background: var(--vs-line); margin: 8px 4px; }
-
-.vs-note { margin: 16px 4px 0; font-size: 13px; line-height: 18px; color: var(--vs-muted); }
 
 /* anello del long press: si riempie mentre tieni premuto */
 .vs-ring {

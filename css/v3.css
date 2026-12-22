@@ -4,7 +4,7 @@
 /* ---------- Riepilogo "Per chi calcoliamo la rata?" ---------- */
 .pi-card {
   display: flex; align-items: center; justify-content: center; gap: 16px;
-  width: 100%; padding: 16px; box-sizing: border-box;
+  width: 100%; padding: 15px; /* 16 meno il bordo: card da 82 come nel Figma */ box-sizing: border-box;
   border: 1px solid var(--border-low); border-radius: 15px; background: var(--bg-main);
   text-align: left; transition: background-color .2s ease, border-color .2s ease, transform .12s ease;
 }

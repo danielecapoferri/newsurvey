@@ -81,7 +81,7 @@ export default (copy = {}) => (ctx) => {
   [card1, card2, infoSlot, cta].forEach((e) => (e.dataset.reveal = ''));
 
   return h('section', {},
-    h('div', { class: 'stack gap-24' },
+    h('div', { class: 'stack gap-32' },
       h('div', { class: 'stack gap-32' },
         intro(c.eyebrow, c.title),
         h('div', { class: 'stack gap-16' }, card1, card2, infoSlot)),
@@ -120,7 +120,7 @@ function openHolder(ctx, n, onDone) {
   const data = dateField({ value: d.nascita });
   data.input.setAttribute('aria-label', 'Data di nascita');
   const agev = banner();
-  agev.set({ tone: 'blue', iconName: 'check-circle', html: isFirst ? '<b>Agevolazioni</b> disponibili per te' : '<b>Agevolazioni</b> disponibili' }, { animate: false });
+  agev.set({ tone: 'blue', iconName: 'check-circle', html: '<b>Agevolazioni disponibili</b> per te' }, { animate: false });
   const agevWrap = collapsible(agev.el, { eatGap: 16 });
 
   // Dati reddituali minimi
@@ -242,7 +242,7 @@ function openHolder(ctx, n, onDone) {
       h('div', { class: 'hf-group' }, lNames, nome.el), cognome.el, email && h('div', { class: 'hf-group' }, lEmail, email.el)),
     h('div', { class: 'hf-group' }, lData, h('div', { class: 'stack gap-16' }, data.el, agevWrap)),
     h('div', { class: 'hf-divider' }),
-    h('div', {}, h('p', { class: 'hf-chapter-title' }, '💼 Dati reddituali minimi'), h('p', { class: 'hf-chapter-sub' }, 'Ci aiutano a capire se potresti sostenere la rata.')),
+    h('div', {}, h('p', { class: 'hf-chapter-title' }, 'Dati reddituali minimi'), h('p', { class: 'hf-chapter-sub' }, 'Ci aiutano a capire se potresti sostenere la rata.')),
     h('div', { class: 'hf-group' }, lLavoro, situazione.el),
     anniWrap,
     h('div', { class: 'hf-group' }, lReddito, reddito.el),
@@ -259,7 +259,7 @@ function openHolder(ctx, n, onDone) {
     content,
     onConfirm: (close) => {
       KEYS.forEach((k) => ctx.set(p + k, d[k] ?? undefined));
-      if (isFirst) { ctx.set('nucleo', d._nucleo); ctx.set('reddito', d._reddito); }
+      if (isFirst) { ctx.set('nucleo', d._nucleo); ctx.set('reddito', d._reddito); ctx.set('email', d.email); } // email: stessa chiave delle altre configurazioni
       ctx.set(`h${n}_ok`, true);
       ctx.set(`_draft_h${n}`, undefined);
       close();

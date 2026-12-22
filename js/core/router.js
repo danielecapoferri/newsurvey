@@ -145,8 +145,10 @@ function buildHeader(onBack, { logo = false } = {}) {
   const fill = h('div', { class: 'progress-fill' });
   const bar = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill);
   // logo sopra la barra (header non fisso: scorre con la pagina, css/header.css)
-  const logoEl = logo && h('div', { class: 'hdr-logo' },
-    h('img', { src: asset('assets/img/logo-mutui.svg'), width: 92, height: 40, alt: 'Immobiliare.it Mutui', draggable: false }));
+  const LOGOS = { mutui: ['logo-mutui', 92, 40], esteso: ['logo-immobiliare-mutui', 168.75, 30] };
+  const lg = LOGOS[logo];
+  const logoEl = lg && h('div', { class: 'hdr-logo' },
+    h('img', { src: asset(`assets/img/${lg[0]}.svg`), alt: 'Immobiliare.it Mutui', draggable: false, style: { width: `${lg[1]}px`, height: `${lg[2]}px` } }));
   const el = h('header', { class: 'app-header' }, logoEl, h('div', { class: 'hdr' }, back, bar));
   return {
     el,

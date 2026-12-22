@@ -14,19 +14,20 @@ const TRUSTPILOT = () => h('div', { class: 'trust-box' },
   h('img', { class: 'trust-stars', src: asset('assets/img/trustpilot/rating.svg'), alt: '5 stelle su 5', width: 96, height: 18, draggable: false }));
 
 // v3 (Figma 15674:47188): stessa pagina della v2.1 senza mascotte (titolo stile v1) e occhiello con emojiPrefix ('🎉 ').
-export default ({ email: withEmail = true, trustpilot = false, emojiPrefix = '', ...copy } = {}) => (ctx) => {
+export default ({ email: withEmail = true, trustpilot = false, joint = false, emojiPrefix = '', ...copy } = {}) => (ctx) => {
   const name = capitalize(firstName(ctx.get('h1_nome')));
   const c = {
     eyebrow: emojiPrefix + (name ? `${name}, ci siamo` : 'Ci siamo'),
     title: 'La tua stima è pronta!',
-    phoneLabel: 'Inserisci il tuo numero',
+    // joint (Modifica 7): un solo titolo per telefono ed email, 20 px tra i due campi
+    phoneLabel: joint ? 'Inserisci telefono e email' : 'Inserisci il tuo numero',
     emailLabel: 'Inserisci la tua email',
     cta: 'Prosegui',
     ...copy,
   };
 
   const phone = phoneField({ label: withEmail ? c.phoneLabel : undefined, value: ctx.get('telefono') });
-  const email = !withEmail ? null : textField({ label: c.emailLabel, placeholder: 'Indirizzo email', iconLeft: 'mail', type: 'email', inputmode: 'email', autocomplete: 'email', enterkeyhint: 'done', value: ctx.get('email') });
+  const email = !withEmail ? null : textField({ label: joint ? undefined : c.emailLabel, placeholder: 'Indirizzo email', iconLeft: 'mail', type: 'email', inputmode: 'email', autocomplete: 'email', enterkeyhint: 'done', value: ctx.get('email') });
   const cta = button(c.cta, () => { /* per ora al tap non succede nulla */ });
   const terms = checkbox({ html: 'Confermo la presa visione dei <b>Termini del servizio</b> gratuito e dell’<b>Informativa trasparenza*</b>', checked: !!ctx.get('termini'), onChange: (v) => { ctx.set('termini', v || undefined); validate(); } });
   const privacy = checkbox({ html: 'Informativa Privacy: confermo la presa visione e acconsento al <b>Trattamento dei dati</b>*', checked: !!ctx.get('privacy'), onChange: (v) => { ctx.set('privacy', v || undefined); validate(); } });
@@ -49,10 +50,10 @@ export default ({ email: withEmail = true, trustpilot = false, emojiPrefix = '',
   const trust = trustpilot ? TRUSTPILOT() : null;
   [phone.el, email && email.el, trust, checks, cta, legal].filter(Boolean).forEach((e) => (e.dataset.reveal = ''));
   // v2: telefono + email a 24 px; v2.1: telefono + Trustpilot a 20 px (Figma)
-  const fields = withEmail ? h('div', { class: 'stack gap-24' }, phone.el, email.el, trust) : h('div', { class: 'stack gap-20' }, phone.el, trust);
+  const fields = withEmail ? h('div', { class: `stack ${joint ? 'gap-20' : 'gap-24'}` }, phone.el, email.el, trust) : h('div', { class: 'stack gap-20' }, phone.el, trust);
 
   return h('section', {},
-    h('div', { class: 'stack gap-24' },
+    h('div', { class: `stack ${joint ? 'gap-32' : 'gap-24'}` },
       h('div', { class: 'stack gap-32' },
         intro(c.eyebrow, c.title),
         h('div', { class: 'stack gap-32' }, fields, checks)),

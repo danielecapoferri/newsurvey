@@ -1,5 +1,6 @@
 import { h, icon } from '../core/dom.js';
 import { usersProof } from './finalita.js';
+import { heartBanner } from '../components/heart-banner.js';
 import { intro, button } from '../components/ui.js';
 
 // v1.2 · "Cosa ottieni con la stima": dopo il tempo di acquisto (o dopo la fase, se il tempo non c'è).
@@ -37,7 +38,10 @@ export default (copy = {}) => (ctx) => {
   const c = {
     title: 'Cosa ottieni con la stima',
     bannerTitle: 'Più di 500 mila persone supportate', // Daniele 2026-12-21: come nel Figma
-    bannerText: 'Nella scelta del mutuo giusto',
+    // UI Immo: banner con la mascotte e testi del suo Figma ("500k" confermato da Daniele 2026-12-22)
+    immo: false,
+    immoTitle: 'Più di 500k persone supportate',
+    immoText: 'Nella scelta del mutuo giusto',
     ...copy,
   };
   const fase = BENEFICI[ctx.get('fase')] || BENEFICI.iniziato;
@@ -48,8 +52,8 @@ export default (copy = {}) => (ctx) => {
         h('div', { class: 'beneficio-icon' }, icon(ic)),
         h('div', {}, h('p', { class: 'beneficio-title' }, title), h('p', { class: 'beneficio-sub' }, sub)))));
 
-  // "Nella scelta del mutuo giusto" (bannerText) non ha posto nel nuovo design: resta solo il numero
-  const banner = h('div', { class: 'gp-pill', dataset: { reveal: '' } }, usersProof(c.bannerTitle));
+  const banner = c.immo ? heartBanner(c.immoTitle, c.immoText) : h('div', { class: 'gp-pill' }, usersProof(c.bannerTitle));
+  banner.dataset.reveal = '';
 
   const cta = button('Prosegui', () => ctx.next());
   cta.setEnabled(true);
@@ -61,7 +65,8 @@ export default (copy = {}) => (ctx) => {
   cardIntro.querySelector('[data-eyebrow]')?.removeAttribute('data-eyebrow');
   cardIntro.querySelector('[data-title]')?.removeAttribute('data-title');
   const card = h('div', { class: 'gain-card' }, h('div', { class: 'stack gap-32' }, cardIntro, list));
-  if (ctx.first) { card.classList.add('reveal-fade'); card.style.animationDelay = '60ms'; }
+  if (c.immo) card.dataset.reveal = ''; // Immo ha il suo passaggio a cascata tra gli step
+  else if (ctx.first) { card.classList.add('reveal-fade'); card.style.animationDelay = '60ms'; }
 
   return h('section', { class: 'screen is-benefici' },
     card,

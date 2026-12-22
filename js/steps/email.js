@@ -19,6 +19,7 @@ export default (copy = {}) => (ctx) => {
       ['bank', 'Offerte e agevolazioni delle banche'],
       ['speedometer-20', 'Quanto mutuo puoi ottenere'],
     ],
+    check: false, // spunta blu quando l'email è valida (Figma standard; in Immo non c'è)
     ...copy,
   };
 
@@ -27,12 +28,15 @@ export default (copy = {}) => (ctx) => {
     type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', enterkeyhint: 'next',
     value: ctx.get('email'),
   });
+  if (c.check) email.box.insertBefore(icon('check-valid', 24, 'tf-valid'), email.box.querySelector('.tf-clear'));
   const cta = button('Prosegui', () => ctx.next());
 
   function validate() {
     const v = email.value().trim();
     ctx.set('email', v || undefined);
-    cta.setEnabled(EMAIL_RE.test(v));
+    const ok = EMAIL_RE.test(v);
+    email.el.classList.toggle('is-valid', ok);
+    cta.setEnabled(ok);
   }
   email.onInput(validate);
   validate();

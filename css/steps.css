@@ -126,14 +126,15 @@
 
 /* Design del 2026-12-21 (Figma 15726:114735): card con bordo e ombra leggera + pillola rosa in basso */
 .gain-card {
-  margin-top: 3px; /* Figma: card a 34 px dalla barra (le intro degli altri step stanno a 31) */
   padding: 20px 20px 24px; border: 1px solid var(--border-low); border-radius: 20px; background: var(--bg-main);
   box-shadow: 0 2px 8px rgba(36, 41, 47, .08), 0 1px 2px rgba(36, 41, 47, .08);
 }
+.gain-card .title { font-size: 20px; line-height: 32px; }
 .gp-row { display: flex; justify-content: center; }
+.gp-row > .sp-banner { width: 100%; }
 .gp-pill {
   display: inline-flex; padding: 8px 16px 8px 14px; border-radius: 100px;
-  background: #fdf1f2; border: 1px solid #fdf1f2; /* background/support/secondary-low */
+  background: var(--bg-alt-low); /* Figma 15836:295482: grigia, prima era rosa */
 }
 .gp-pill .users-proof { width: auto; }
 /* nel Figma i cuoricini partono 6 px più in alto che nella Finalità v2 (contenitore a -100 px dal cuore) */
@@ -144,9 +145,9 @@
   display: flex; align-items: center; gap: 16px;
   height: 76px; padding: 0 16px;
   border-radius: var(--r-card);
-  background: var(--bg-primary-low);
+  background: var(--bg-alt-low);
 }
-.sp-title { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-primary); }
+.sp-title { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-main-high); }
 .sp-text { font-size: 13px; line-height: 20px; color: var(--content-main-medium); }
 
 /* Mascotte con i cuori (layer del Figma, stesse posizioni) */
@@ -238,3 +239,5 @@
 .tf.is-valid .tf-valid { display: block; }
 /* nel Figma con l'email valida restano sia la spunta sia la X (css/v3.css la nasconde: lì è un'altra scelta) */
 .tf.is-valid.has-value .tf-clear { display: block; }
+/* nella modale invece resta solo la spunta (Figma 15836:297245) */
+.fm .tf.is-valid.has-value .tf-clear { display: none; }

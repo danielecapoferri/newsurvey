@@ -10,6 +10,6 @@
 #app:has(.app-header:not(.is-hidden)) { padding-top: 0; }
 .hdr-logo { display: block; height: 40px; }
 /* nel Figma il componente è spostato di 6,4 px a sinistra dentro il riquadro del logo */
-.hdr-logo img { width: 92px; height: 40px; margin-left: -6.4px; }
+.hdr-logo img { max-width: none; margin-left: -6.4px; }
 /* 20 tra barra e titolo (prima 24) */
 .screen { padding-top: 20px; }

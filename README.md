@@ -2,10 +2,29 @@
 
 **Link:** https://danielecapoferri.github.io/newsurvey/ · repo: https://github.com/danielecapoferri/newsurvey (pubblica)
 
-Base con la UI nuova dal Figma v0 ("New survey web" > sezione v0, node 15746:52491). Su questa base si accenderanno le modifiche (moduli) con un configuratore nel long press: da fare.
-Le versioni precedenti (v0, v1, v1.1, v1.2, v2, v2.1, v3) restano congelate nel prototipo `../prototipo-web/` e nei loro link.
+Un link solo, modulare: **long press** (0,6 s) su una schermata apre il pannello "Componi il survey". Il link senza parametri è la base v0.
+Le versioni precedenti (v0, v1, v1.1, v1.2, v2, v2.1, v3) restano congelate nel prototipo `../prototipo-web/` e nei loro link, raggiungibili dal pannello.
 
-## Flusso
+## Moduli
+La configurazione sta nel link; le scelte di base non compaiono. Un valore sconosciuto torna alla base.
+
+| Scelta | Parametro | Valori (il primo è la base) |
+|---|---|---|
+| UI | `ui` | `standard` · `digitato` (titolo parola per parola) · `immo` (mascotte e logo esteso) |
+| Prezzo e mutuo | `progetto` | `separati` (due step) · `insieme` |
+| Cosa ottieni con la stima | `stima` | `no` · `si` (dopo tempo, o dopo fase se tempo non c'è) |
+| Email e dati | `dati` | `anagrafici` · `email-step` · `email-finale` · `modale` (dati ed email nella modale) |
+
+Esempio: `?ui=immo&progetto=insieme&stima=si&dati=modale`
+
+- "Email e dati" è una scelta sola: modale ed email altrove non possono convivere
+- Loader "Preparazione stima" solo con email nel finale e UI non Immo
+- La barra di avanzamento si ricalcola da sola
+- Opzioni: `js/core/config.js` · flusso: `js/flows/base.js` · pannello: `js/components/config-panel.js` · UI Immo: `css/immo.css`, `js/components/immo.js`
+
+Figma (file Survey Web): base 15836:289614, modifiche 15836:295481, Immo 15836:291748, modifiche Immo 15836:297906.
+
+## Flusso della base
 Finalità (senza occhiello) → Prezzo casa → Importo mutuo → Comune (box città) → Fase → Tempo (solo iniziato / visitato / offerta) → Dati anagrafici 1° (con email e "Agevolazioni disponibili!" nel campo data, sotto i 36 anni) → Nucleo → Dati reddituali 1° → Aggiungi intestatario → (2° intestatario: anagrafici + reddituali) → Finale (solo telefono + Trustpilot, senza loader).
 
 - Ordine, condizioni, barra e testi: `js/flows/base.js`
