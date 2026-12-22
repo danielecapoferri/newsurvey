@@ -3,6 +3,7 @@ import { createRouter } from './core/router.js';
 import { readConfig } from './core/config.js';
 import buildFlow from './flows/base.js';
 import { initConfigPanel } from './components/config-panel.js';
+import { initEnterKey } from './core/enter.js';
 import { needsFrame, showPhone, watchBreakpoint } from './phone-frame.js';
 
 function startSurvey() {
@@ -22,6 +23,7 @@ function startSurvey() {
   }
   const router = createRouter({ flow, state, mount: document.getElementById('app') });
   router.start();
+  initEnterKey(); // Invio = CTA (da computer)
   initConfigPanel(config); // long press ovunque → pannello per comporre il survey
   window.__survey = { flow, state, router }; // comodo per il debug da console
 }

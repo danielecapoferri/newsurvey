@@ -71,7 +71,6 @@ export function textField(opts = {}) {
   });
   input.addEventListener('focus', () => box.classList.add('is-focus'));
   input.addEventListener('blur', () => { box.classList.remove('is-focus'); blurHandlers.forEach((fn) => fn(input.value)); });
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
 
   let lastError = '';
   function setError(msg) {

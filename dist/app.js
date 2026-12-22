@@ -19,6 +19,7 @@ const { createRouter } = __req("js/core/router.js");
 const { readConfig } = __req("js/core/config.js");
 const { default: buildFlow } = __req("js/flows/base.js");
 const { initConfigPanel } = __req("js/components/config-panel.js");
+const { initEnterKey } = __req("js/core/enter.js");
 const { needsFrame, showPhone, watchBreakpoint } = __req("js/phone-frame.js");
 function startSurvey() {
   // La configurazione arriva dall'indirizzo (es. ?ui=immo&dati=modale). Senza parametri: base v0.
@@ -37,6 +38,7 @@ function startSurvey() {
   }
   const router = createRouter({ flow, state, mount: document.getElementById('app') });
   router.start();
+  initEnterKey(); // Invio = CTA (da computer)
   initConfigPanel(config); // long press ovunque → pannello per comporre il survey
   window.__survey = { flow, state, router }; // comodo per il debug da console
 }
@@ -288,7 +290,6 @@ function textField(opts = {}) {
   });
   input.addEventListener('focus', () => box.classList.add('is-focus'));
   input.addEventListener('blur', () => { box.classList.remove('is-focus'); blurHandlers.forEach((fn) => fn(input.value)); });
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
 
   let lastError = '';
   function setError(msg) {
@@ -1359,6 +1360,30 @@ __exp.icon = icon;
 __exp.collapsible = collapsible;
 __exp.CHECK_SVG = CHECK_SVG;
 };
+__defs["js/core/enter.js"] = (__exp) => {
+// TASTO INVIO in un campo di testo.
+// Da computer (e nella cornice iPhone) vale come un tocco sulla CTA della schermata o della modale: se è attiva si va avanti,
+// se è spenta non succede nulla e il cursore resta nel campo. Sul telefono vero chiude la tastiera, come prima.
+
+function initEnterKey() {
+  const desktop = () => document.documentElement.classList.contains('in-phone')
+    || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  document.addEventListener('keydown', (e) => {
+    const field = e.target;
+    if (e.key !== 'Enter' || e.isComposing || !field.matches?.('input.tf-input')) return;
+    e.preventDefault();
+    if (!desktop()) { field.blur(); return; }
+    if (e.repeat) return;
+    const cta = (field.closest('.fm') || field.closest('.screen'))?.querySelector('.fm-cta, .btn');
+    if (!cta || cta.disabled) return;
+    field.blur(); // come con un click vero: prima il campo si chiude, poi parte la CTA
+    cta.click();
+  });
+}
+
+__exp.initEnterKey = initEnterKey;
+};
 __defs["js/core/format.js"] = (__exp) => {
 // Formattazione numeri e testi
 const digits = (s) => String(s ?? '').replace(/\D/g, '');
@@ -2117,17 +2142,21 @@ __defs["js/phone-keyboard.js"] = (__exp) => {
 // quanto basta per lasciare visibile il campo. Si scrive sia con la tastiera del computer sia toccando i tasti.
 
 const { h } = __req("js/core/dom.js");
-const KB_H = 335; // barra "Fine" + tasti + striscia in basso, su uno schermo da 852
+const KB_H = 360; // capsula con frecce e spunta + tasti, su uno schermo da 852
+const LIST_H = 196; // elenco dei comuni sotto il campo: deve restare visibile anche lui
 const LETTERS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const SYMBOLS = ['1234567890', '-/:;()€&@"', ".,?!'"];
 const PAD = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']];
-const RETURN = { next: 'avanti', done: 'fine', search: 'cerca' };
 const FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea';
 
 const svg = (d, w = 24, extra = '') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
 const ICON = {
   shift: svg('<path d="M12 4 4 12.5h4V19h8v-6.5h4L12 4Z"/>', 22),
   del: svg('<path d="M9 5h11a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9l-6.5-7L9 5Zm3 4.5 5 5m0-5-5 5"/>', 24),
+  enter: svg('<path d="M19 6v4.5a3 3 0 0 1-3 3H5m4-4-4 4 4 4"/>', 24),
+  next: svg('<path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5"/>', 24, 'style="stroke-width:2"'),
+  search: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>', 24, 'style="stroke-width:2"'),
+  done: svg('<path d="m5 12.5 4.8 5L19 6.5"/>', 24, 'style="stroke-width:2"'),
   up: svg('<path d="m5 15 7-7 7 7"/>', 24, 'style="stroke-width:2"'),
   down: svg('<path d="m5 9 7 7 7-7"/>', 24, 'style="stroke-width:2"'),
   emoji: svg('<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.7 2.4 2.5 4 2.5s3-.8 4-2.5M9 9.5v.01M15 9.5v.01"/>', 28),
@@ -2139,7 +2168,7 @@ function createKeyboard() {
   const prevKey = h('span', { class: 'kb-nav', dataset: { act: 'prev' }, html: ICON.up });
   const nextKey = h('span', { class: 'kb-nav', dataset: { act: 'next' }, html: ICON.down });
   const el = h('div', { class: 'kb', 'aria-hidden': 'true' },
-    h('div', { class: 'kb-bar' }, prevKey, nextKey, h('span', { class: 'kb-done', dataset: { act: 'close' } }, 'Fine')),
+    h('div', { class: 'kb-bar' }, prevKey, nextKey, h('span', { class: 'kb-done', dataset: { act: 'close' }, html: ICON.done })),
     keys);
 
   let doc = null, field = null, mode = '', page = 'abc', shift = false;
@@ -2155,7 +2184,7 @@ function createKeyboard() {
       keys.className = 'kb-keys is-pad';
       keys.replaceChildren(
         ...PAD.map(([n, l]) => key(`${n}<small>${l}</small>`, { ch: n })),
-        tel ? key('+ ✱ #', { act: 'none' }, 'is-flat is-sym') : h('span'),
+        tel ? key('+*#', { act: 'none' }, 'is-flat is-sym') : h('span'),
         key('0<small></small>', { ch: '0' }), key(ICON.del, { act: 'del' }, 'is-flat'));
       return;
     }
@@ -2167,14 +2196,14 @@ function createKeyboard() {
       h('div', { class: 'kb-row' }, rows[0]),
       h('div', { class: 'kb-row' }, rows[1]),
       h('div', { class: `kb-row is-third${page === 'abc' ? '' : ' is-symbols'}` },
-        page === 'abc' ? key(ICON.shift, { act: 'shift' }, `is-side${shift ? ' is-on' : ' is-dark'}`) : key('#+=', { act: 'none' }, 'is-side is-dark is-word'),
+        page === 'abc' ? key(ICON.shift, { act: 'shift' }, `is-side${shift ? ' is-on' : ''}`) : key('#+=', { act: 'none' }, 'is-side is-word'),
         h('div', { class: 'kb-mid' }, rows[2]),
-        key(ICON.del, { act: 'del' }, 'is-side is-dark')),
+        key(ICON.del, { act: 'del' }, 'is-side')),
       h('div', { class: 'kb-row' },
-        key(page === 'abc' ? '123' : 'ABC', { act: 'page' }, 'is-dark is-word is-wide'),
-        key('spazio', { ch: ' ' }, 'is-word is-space'),
-        email ? [key('@', { ch: '@' }), key('.', { ch: '.' })] : null,
-        key(RETURN[hint] || 'invio', { act: 'close' }, `is-word is-wide ${hint === 'next' ? 'is-dark' : 'is-blue'}`)),
+        key(page === 'abc' ? '123' : 'ABC', { act: 'page' }, 'is-word is-wide'),
+        key('', { ch: ' ' }, 'is-space'),
+        email ? [key('@', { ch: '@' }, 'is-punct'), key('.', { ch: '.' }, 'is-punct')] : null,
+        key(ICON[hint] || ICON.enter, { act: 'enter' }, `is-wide${ICON[hint] ? ' is-blue' : ''}`)),
       h('div', { class: 'kb-foot' }, h('span', { html: ICON.emoji }), h('span', { html: ICON.mic })));
   }
 
@@ -2215,6 +2244,8 @@ function createKeyboard() {
     const top = modal ? modal.getBoundingClientRect().top : 0;
     clearTimeout(spaceTimer);
     addSpace(modal || doc.body, modal ? Math.max(0, modal.getBoundingClientRect().bottom - visible) + 32 : KB_H);
+    const list = field.getAttribute('role') === 'combobox' ? LIST_H : 0;
+    if (list && box.bottom + list > visible) { scroller.scrollBy({ top: box.bottom + list - visible, behavior: 'smooth' }); return; }
     if (box.top >= top + 8 && box.bottom + 16 <= visible) return;
     scroller.scrollBy({ top: box.top + box.height / 2 - (top + visible) / 2, behavior: 'smooth' });
   }
@@ -2273,6 +2304,8 @@ function createKeyboard() {
     else if (data.act === 'shift') { shift = !shift; draw(); }
     else if (data.act === 'page') { page = page === 'abc' ? 'sym' : 'abc'; draw(); }
     else if (data.act === 'close') field.blur();
+    // come il tasto Invio del computer: ci pensa la pagina (js/core/enter.js)
+    else if (data.act === 'enter') field.dispatchEvent(new (doc.defaultView.KeyboardEvent)('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     else if (data.act === 'prev' || data.act === 'next') {
       const all = siblings();
       all[all.indexOf(field) + (data.act === 'next' ? 1 : -1)]?.focus();
@@ -2324,7 +2357,7 @@ function createKeyboard() {
     d.addEventListener('keydown', (e) => {
       if (!field) return;
       const ch = e.key.toLowerCase();
-      const k = [...keys.querySelectorAll('.kb-k')].find((x) => (e.key === 'Backspace' ? x.dataset.act === 'del' : x.dataset.ch === ch));
+      const k = [...keys.querySelectorAll('.kb-k')].find((x) => (e.key === 'Backspace' ? x.dataset.act === 'del' : e.key === 'Enter' ? x.dataset.act === 'enter' : x.dataset.ch === ch));
       if (k) flash(k);
     });
     muteSystemKeyboard();
