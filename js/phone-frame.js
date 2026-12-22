@@ -6,12 +6,13 @@ import { h } from './core/dom.js';
 import { qrSvg } from './core/qr.js';
 import { createKeyboard, KB_H } from './phone-keyboard.js';
 import { createChrome, CHROME_TIP } from './phone-chrome.js';
+import { attachScroll } from './phone-scroll.js';
 
 const wide = window.matchMedia('(min-width: 768px)');
 const isTop = window.self === window.top;
 const BODY_H = 890; // altezza del telefono con la scocca
 const MARGIN = 24;
-const DOMAIN = 'immobiliare.it'; // indirizzo mostrato nella barra di Chrome
+const DOMAIN = 'immobiliare.it/mutui'; // indirizzo mostrato nella barra di Chrome
 
 /** Un telefono in orizzontale può superare i 768 px di larghezza: lì niente cornice */
 export const needsFrame = () => isTop && wide.matches && Math.min(screen.width, screen.height) >= 600;
@@ -35,6 +36,15 @@ const cleanUrl = (href) => {
   u.searchParams.delete('t');
   return u;
 };
+
+// cosa si sposta nel rimbalzo elastico: tutto il survey, ma nelle versioni con l'header fisso solo quello che gli sta sotto
+const bouncing = (d) => {
+  const header = d.querySelector('.app-header');
+  const fixed = header && d.defaultView.getComputedStyle(header).position === 'fixed';
+  return (fixed && d.querySelector('.stage')) || d.getElementById('app') || d.body;
+};
+
+const TUNE = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 5.5h7.5M14 5.5h2M2 12.5h2M8.5 12.5H16"/><circle cx="11.75" cy="5.5" r="2.25"/><circle cx="6.25" cy="12.5" r="2.25"/></svg>';
 
 export function showPhone(mount) {
   document.documentElement.classList.add('has-phone');
@@ -68,6 +78,7 @@ export function showPhone(mount) {
       const d = frame.contentDocument;
       d.head.appendChild(d.createElement('style')).textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}';
       chrome.attach(frame.contentWindow);
+      attachScroll(frame.contentWindow, { content: bouncing });
       keyboard.attach(d);
       new MutationObserver(keyboard.refresh).observe(d.body, { subtree: true, childList: true });
     } catch { /* pagina di un altro sito: il QR resta l'ultimo valido */ }
@@ -80,10 +91,23 @@ export function showPhone(mount) {
   fit();
   window.addEventListener('resize', fit);
 
+  // apre nel telefono lo stesso pannello del long press
+  function openVersions() {
+    const w = frame.contentWindow, d = frame.contentDocument;
+    if (!d) return;
+    d.activeElement?.blur(); // la tastiera coprirebbe il pannello
+    if (w.__survey?.openPanel) { w.__survey.openPanel(); return; }
+    // le versioni precedenti conoscono solo il long press: lo si simula
+    const press = (type) => d.body.dispatchEvent(new w.PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 99, button: 0, clientX: -100, clientY: -100 }));
+    press('pointerdown');
+    setTimeout(() => press('pointerup'), 650);
+  }
+  const versions = h('button', { type: 'button', class: 'ph-versions', on: { click: openVersions } }, h('span', { html: TUNE }), 'Cambia versione');
+
   // un click sulla cornice, sui tasti o sullo sfondo non deve togliere il cursore dal campo
   const keepFocus = { mousedown: (e) => e.preventDefault() };
   mount.replaceWith(h('main', { class: 'ph-stage', on: keepFocus },
     h('div', { class: 'ph-fit' }, phone),
-    h('aside', { class: 'ph-aside' }, qr, h('p', {}, 'Aprilo dal telefono'))));
+    h('aside', { class: 'ph-aside' }, versions, qr, h('p', {}, 'Aprilo dal telefono'))));
   frame.src = location.href;
 }

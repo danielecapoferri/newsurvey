@@ -106,7 +106,7 @@ export function createChrome({ domain, onInset = () => {} }) {
       } else if (p !== settled) settle(settled);
       startedAtBottom = false;
     }
-    ['wheel', 'touchmove'].forEach((t) => w.addEventListener(t, gesture, { passive: true }));
+    ['wheel', 'touchmove', 'phone-gesture'].forEach((t) => w.addEventListener(t, gesture, { passive: true }));
 
     w.addEventListener('scroll', () => {
       const y = Math.max(0, w.scrollY), delta = y - lastY;

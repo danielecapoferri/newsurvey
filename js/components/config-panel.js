@@ -163,4 +163,6 @@ export function initConfigPanel(current) {
   }, true);
   // Android apre il menu contestuale sul long press
   document.addEventListener('contextmenu', (e) => { if (!isField(e.target)) e.preventDefault(); }, true);
+
+  return open; // la cornice da computer lo apre anche dal suo tasto
 }

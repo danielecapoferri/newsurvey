@@ -24,8 +24,8 @@ function startSurvey() {
   const router = createRouter({ flow, state, mount: document.getElementById('app') });
   router.start();
   initEnterKey(); // Invio = CTA (da computer)
-  initConfigPanel(config); // long press ovunque → pannello per comporre il survey
-  window.__survey = { flow, state, router }; // comodo per il debug da console
+  const openPanel = initConfigPanel(config); // long press ovunque → pannello per comporre il survey
+  window.__survey = { flow, state, router, openPanel }; // comodo per il debug da console
 }
 
 watchBreakpoint();
