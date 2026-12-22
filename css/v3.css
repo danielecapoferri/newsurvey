@@ -51,25 +51,7 @@ html.fm-lock, html.fm-lock body { overflow: hidden; }
 .hf-names { display: flex; flex-direction: column; gap: 16px; }
 .hf-names > .hf-group { gap: 8px; }
 .hf-label { display: flex; align-items: center; font-size: 16px; line-height: 26px; color: var(--content-main-medium); }
-.hf-label.is-small { font-size: 14px; line-height: 24px; }
 .hf-sub { font-size: 14px; line-height: 24px; color: var(--content-main-low); }
-/* freccetta accanto alle sezioni ancora da compilare (Figma "Animated chevron"): tutte animate, spariscono quando la sezione è completa */
-.hf-chev { flex: none; width: 20px; height: 20px; margin-right: 0; overflow: hidden; transition: width .25s ease, opacity .2s ease; }
-.hf-chev img { display: block; width: 20px; height: 20px; transform: translateX(-2.5px); will-change: transform; }
-.hf-label.is-done .hf-chev { width: 0; opacity: 0; }
-.hf-label:not(.is-done) .hf-chev img { animation: hf-nudge 1s linear infinite; }
-/* Movimento misurato sul video dell'app (60 fps, 2026-12-21): avanti e indietro senza pause, ~5 px, 1 s a ciclo,
-   velocità costante con un rallentamento appena accennato nelle due inversioni */
-@keyframes hf-nudge {
-  0% { transform: translate3d(-2.5px, 0, 0); }
-  4% { transform: translate3d(-2.42px, 0, 0); }
-  46% { transform: translate3d(2.32px, 0, 0); }
-  50% { transform: translate3d(2.4px, 0, 0); }
-  54% { transform: translate3d(2.32px, 0, 0); }
-  96% { transform: translate3d(-2.42px, 0, 0); }
-  100% { transform: translate3d(-2.5px, 0, 0); }
-}
-@media (prefers-reduced-motion: reduce) { .hf-label .hf-chev img { animation: none; } }
 .hf-divider { height: 1px; background: var(--border-main); }
 .hf-chapter-title { font-size: 16px; line-height: 26px; font-weight: 500; color: var(--content-main-high); }
 .hf-chapter-sub { font-size: 14px; line-height: 24px; color: var(--content-main-medium); }

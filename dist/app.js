@@ -3695,11 +3695,7 @@ function openHolder(ctx, n, onDone) {
   if (isFirst) HOUSE_KEYS.forEach((k) => { d['_' + k] = saved['_' + k] !== undefined ? saved['_' + k] : ctx.get(k); });
   const labelOf = (list, v) => list.find((o) => o.value === v)?.label;
 
-  // etichetta con freccetta (sparisce quando la sezione è completa)
-  const label = (text, small) => {
-    const el = h('div', { class: `hf-label${small ? ' is-small' : ''}` }, h('span', { class: 'hf-chev', 'aria-hidden': 'true' }, icon('chevron-right-20', 20)), h('span', {}, text));
-    return el;
-  };
+  const label = (text) => h('div', { class: 'hf-label' }, text);
 
   // Nome, cognome (ed email solo per il 1°)
   // stessa misura delle altre etichette (16/26), su richiesta di Daniele: nel Figma sono a 14
@@ -3819,10 +3815,6 @@ function openHolder(ctx, n, onDone) {
       nucleo: !isFirst || !!d._nucleo,
       quanti: !isFirst || +d._nucleo === 1 || (+d._nucleo >= 2 && !!d._reddito),
     };
-    const labels = [[lNames, done.names], ...(lEmail ? [[lEmail, done.email]] : []), [lData, done.data], [lLavoro, done.lavoro], [lAnni, done.anni], [lReddito, done.reddito], [lMens, done.mens], [lFin, done.fin]];
-    if (isFirst) labels.push([lNucleo, done.nucleo], [lQuanti, done.quanti]);
-    // freccette: tutte animate finché la sezione non è completa, poi spariscono (Daniele 2026-12-21)
-    labels.forEach(([l, ok]) => l.classList.toggle('is-done', !!ok));
     modal?.setCtaEnabled(Object.values(done).every(Boolean));
   }
 
