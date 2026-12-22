@@ -1005,9 +1005,9 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .has-phone body { background: #eceef1; overflow: hidden; }
 .ph-stage {
   height: 100vh; height: 100dvh; box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center; gap: 48px;
+  position: relative; display: flex; align-items: center; justify-content: center;
 }
-/* il riquadro prende lo spazio del telefono già ridotto, così il QR resta accostato */
+/* il telefono è centrato nello schermo; il riquadro ha la misura già ridotta */
 .ph-fit { flex: none; width: calc(431px * var(--ph-scale, 1)); height: calc(890px * var(--ph-scale, 1)); }
 .ph-body {
   position: relative; width: 431px; height: 890px; box-sizing: border-box; padding: 19px;
@@ -1041,7 +1041,12 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .ph-island { position: absolute; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; border-radius: 19px; background: #000; }
 .ph-home { position: absolute; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -69.5px; border-radius: 3px; mix-blend-mode: difference; background: #fff; pointer-events: none; }
 
-.ph-aside { flex: none; width: 136px; text-align: center; }
+/* QR a destra del telefono, a 48 px; dove c'è meno spazio (tablet) sta a metà tra telefono e bordo */
+.ph-aside {
+  --half: calc(431px * var(--ph-scale, 1) / 2);
+  position: absolute; top: 50%; width: 136px; text-align: center; transform: translateY(-50%);
+  left: calc(50% + var(--half) + min(48px, (50vw - var(--half) - 136px) / 2));
+}
 .ph-qr { padding: 4px; border-radius: 16px; background: #fff; overflow: hidden; }
 .ph-qr svg { display: block; width: 128px; height: 128px; }
 .ph-aside p { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: var(--content-main-medium); }
@@ -1049,3 +1054,51 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 /* dentro la cornice: spazio per la barretta in basso, come sul telefono vero */
 .in-phone { --safe-b: 34px; scrollbar-width: none; }
 .in-phone ::-webkit-scrollbar, .in-phone::-webkit-scrollbar { display: none; }
+
+/* css/phone-keyboard.css */
+/* TASTIERA SIMULATA (iOS 17, italiano), solo dentro la cornice telefono */
+.kb {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 335px;
+  display: flex; flex-direction: column; background: #d2d4da; color: #000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  transform: translateY(100%); visibility: hidden;
+  transition: transform .34s cubic-bezier(.32, .72, 0, 1), visibility 0s .34s;
+  user-select: none; -webkit-user-select: none; touch-action: none; cursor: default;
+}
+.kb.is-open { transform: none; visibility: visible; transition-delay: 0s; }
+.kb svg { display: block; }
+
+.kb-bar { flex: none; height: 44px; display: flex; align-items: center; padding: 0 8px; background: #f7f7f8; border-top: .5px solid #c4c6cb; }
+.kb-nav { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #007aff; cursor: pointer; }
+.kb-nav.is-off { color: #b9bcc2; pointer-events: none; }
+.kb-done { margin-left: auto; padding: 0 8px; font-size: 17px; line-height: 44px; font-weight: 600; color: #007aff; cursor: pointer; }
+
+.kb-keys { flex: 1; padding: 8px 3px 0; display: flex; flex-direction: column; gap: 11px; }
+.kb-row { display: flex; justify-content: center; gap: 6px; }
+.kb-k {
+  flex: none; width: 33.3px; height: 42px; border-radius: 5px; background: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 0 #898a8d;
+  font-size: 23px; line-height: 1;
+}
+.kb-k i { font-style: normal; display: flex; flex-direction: column; align-items: center; }
+.kb-k.is-dark { background: #abb0ba; }
+.kb-k.is-blue { background: #007aff; color: #fff; }
+.kb-k.is-down { background: #b8bcc5; }
+.kb-k.is-dark.is-down { background: #fff; }
+.kb-k.is-blue.is-down { background: #0062cc; }
+.kb-k.is-side { width: 44px; }
+.kb-k.is-side.is-on svg { fill: #000; }
+.kb-k.is-word { font-size: 16px; }
+.kb-k.is-wide { width: 91px; }
+.kb-k.is-space { flex: 1; }
+.kb-row.is-third { justify-content: space-between; }
+.kb-mid { display: flex; gap: 6px; }
+.is-symbols .kb-mid .kb-k { width: 48px; }
+.kb-foot { display: flex; justify-content: space-between; padding: 2px 26px 0; color: #50555c; }
+
+/* tastierino numerico */
+.kb-keys.is-pad { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 47px; gap: 7px 6px; padding: 7px 6px 0; }
+.is-pad .kb-k { width: auto; height: 47px; font-size: 25px; }
+.is-pad .kb-k small { height: 10px; margin-top: 2px; font-size: 10px; line-height: 10px; font-weight: 700; letter-spacing: 2px; }
+.is-pad .kb-k.is-flat { background: none; box-shadow: none; }
+.is-pad .kb-k.is-sym { font-size: 18px; }

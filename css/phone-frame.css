@@ -4,9 +4,9 @@
 .has-phone body { background: #eceef1; overflow: hidden; }
 .ph-stage {
   height: 100vh; height: 100dvh; box-sizing: border-box;
-  display: flex; align-items: center; justify-content: center; gap: 48px;
+  position: relative; display: flex; align-items: center; justify-content: center;
 }
-/* il riquadro prende lo spazio del telefono già ridotto, così il QR resta accostato */
+/* il telefono è centrato nello schermo; il riquadro ha la misura già ridotta */
 .ph-fit { flex: none; width: calc(431px * var(--ph-scale, 1)); height: calc(890px * var(--ph-scale, 1)); }
 .ph-body {
   position: relative; width: 431px; height: 890px; box-sizing: border-box; padding: 19px;
@@ -40,7 +40,12 @@
 .ph-island { position: absolute; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; border-radius: 19px; background: #000; }
 .ph-home { position: absolute; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -69.5px; border-radius: 3px; mix-blend-mode: difference; background: #fff; pointer-events: none; }
 
-.ph-aside { flex: none; width: 136px; text-align: center; }
+/* QR a destra del telefono, a 48 px; dove c'è meno spazio (tablet) sta a metà tra telefono e bordo */
+.ph-aside {
+  --half: calc(431px * var(--ph-scale, 1) / 2);
+  position: absolute; top: 50%; width: 136px; text-align: center; transform: translateY(-50%);
+  left: calc(50% + var(--half) + min(48px, (50vw - var(--half) - 136px) / 2));
+}
 .ph-qr { padding: 4px; border-radius: 16px; background: #fff; overflow: hidden; }
 .ph-qr svg { display: block; width: 128px; height: 128px; }
 .ph-aside p { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: var(--content-main-medium); }

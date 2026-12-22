@@ -4,6 +4,7 @@
 
 import { h } from './core/dom.js';
 import { qrSvg } from './core/qr.js';
+import { createKeyboard } from './phone-keyboard.js';
 
 const wide = window.matchMedia('(min-width: 768px)');
 const isTop = window.self === window.top;
@@ -37,12 +38,14 @@ export function showPhone(mount) {
   document.documentElement.classList.add('has-phone');
   const frame = h('iframe', { class: 'ph-view', title: 'Survey mutuo' });
   const qr = h('div', { class: 'ph-qr' });
+  const keyboard = createKeyboard();
   const status = h('div', { class: 'ph-status', 'aria-hidden': 'true', html: STATUS });
   const phone = h('div', { class: 'ph-body' },
     ['mute', 'up', 'down', 'power'].map((b) => h('i', { class: `ph-key is-${b}` })),
     h('div', { class: 'ph-screen' },
       status,
       frame,
+      keyboard.el,
       h('i', { class: 'ph-island' }),
       h('i', { class: 'ph-home' })));
 
@@ -68,7 +71,8 @@ export function showPhone(mount) {
       const d = frame.contentDocument;
       d.head.appendChild(d.createElement('style')).textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}';
       tint(d);
-      new MutationObserver(() => tint(d)).observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      keyboard.attach(d);
+      new MutationObserver(() => { tint(d); keyboard.refresh(); }).observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     } catch { /* pagina di un altro sito: il QR resta l'ultimo valido */ }
   });
 
@@ -79,7 +83,9 @@ export function showPhone(mount) {
   fit();
   window.addEventListener('resize', fit);
 
-  mount.replaceWith(h('main', { class: 'ph-stage' },
+  // un click sulla cornice, sui tasti o sullo sfondo non deve togliere il cursore dal campo
+  const keepFocus = { mousedown: (e) => e.preventDefault() };
+  mount.replaceWith(h('main', { class: 'ph-stage', on: keepFocus },
     h('div', { class: 'ph-fit' }, phone),
     h('aside', { class: 'ph-aside' }, qr, h('p', {}, 'Aprilo dal telefono'))));
   frame.src = location.href;

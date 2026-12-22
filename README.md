@@ -25,8 +25,10 @@ Esempio: `?ui=immo&progetto=insieme&stima=si&dati=modale`
 Figma (file Survey Web): base 15836:289614, modifiche 15836:295481, Immo 15836:291748, modifiche Immo 15836:297906.
 
 ## Da tablet in su
-Da 768 px il survey si vede dentro un iPhone 15 (393 x 852), con a fianco il QR per aprirlo dal telefono. Indirizzo e QR seguono la configurazione aperta. Sotto i 768 px, e sui telefoni in orizzontale, niente cornice.
+Da 768 px il survey si vede dentro un iPhone 15 (393 x 852) centrato nello schermo, con a destra il QR per aprirlo dal telefono. Indirizzo e QR seguono la configurazione aperta. Sotto i 768 px, e sui telefoni in orizzontale, niente cornice.
 File: `js/phone-frame.js`, `css/phone-frame.css`, `js/core/qr.js` (QR generato nella pagina, senza servizi esterni).
+
+Quando si scrive sale una tastiera iOS simulata (lettere, email o tastierino secondo il campo): si usa cliccando i tasti o con la tastiera del computer. File: `js/phone-keyboard.js`, `css/phone-keyboard.css`.
 
 ## Flusso della base
 Finalità (senza occhiello) → Prezzo casa → Importo mutuo → Comune (box città) → Fase → Tempo (solo iniziato / visitato / offerta) → Dati anagrafici 1° (con email e "Agevolazioni disponibili!" nel campo data, sotto i 36 anni) → Nucleo → Dati reddituali 1° → Aggiungi intestatario → (2° intestatario: anagrafici + reddituali) → Finale (solo telefono + Trustpilot, senza loader).
