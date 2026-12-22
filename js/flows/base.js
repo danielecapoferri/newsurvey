@@ -30,10 +30,8 @@ export const FASI = [
 
 const CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
-  html: 'Più di <b>50 mila</b> persone supportate qui!', // nel Figma "cercano": tenuto "supportate" (decisione 2026-12-18)
+  html: '<b>+ 50 mila</b> persone supportate qui!', // testo del Figma, in tutte le UI (Daniele, 2026-12-22)
 };
-// UI Immo: testo del suo Figma (15836:293506), sta su una riga
-const CITY_PROOF_IMMO = { ...CITY_PROOF, html: '<b>+ 50 mila</b> persone supportate qui!' };
 // Anagrafici: con l'email "Agevolazioni disponibili!" sta dentro il campo data; senza email torna il box sotto (Figma, Modifica 4)
 const ANAG = { eyebrow: 'Verifica agevolazioni', agevUnder: 36 };
 const ANAG_CON_EMAIL = { ...ANAG, agevInline: true };
@@ -64,7 +62,7 @@ export default function buildFlow(cfg) {
       ? [{ id: 'progetto', weight: 10, render: progetto({ pricePh: 'Inserisci prezzo o stima' }) }]
       : [{ id: 'prezzo', weight: 7, render: prezzo() }, { id: 'importo', weight: 7, render: importo() }]),
 
-    { id: 'comune', weight: 8, render: comune({ cityProof: immo ? CITY_PROOF_IMMO : CITY_PROOF }) },
+    { id: 'comune', weight: 8, render: comune({ cityProof: CITY_PROOF }) },
     {
       id: 'fase', weight: 8,
       render: choice({
