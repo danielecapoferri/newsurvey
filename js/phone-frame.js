@@ -64,6 +64,18 @@ export function showPhone(mount) {
       h('i', { class: 'ph-island' }),
       h('i', { class: 'ph-home' })));
 
+  // quando si apre una bottom sheet il velo scuro copre anche la fascia dell'orologio, come sul telefono:
+  // stesso colore e stessi tempi del velo che c'è nella pagina
+  function shadeStatus(d) {
+    const veil = d.querySelector('.vs-root.is-open .vs-scrim, .sheet-overlay.is-open');
+    if (veil) {
+      const s = d.defaultView.getComputedStyle(veil);
+      status.style.setProperty('--veil', s.backgroundColor);
+      status.style.setProperty('--veil-time', s.transitionDuration);
+    }
+    status.classList.toggle('is-veiled', !!veil);
+  }
+
   const drawQr = (u) => { qr.innerHTML = qrSvg(u.toString()); };
   drawQr(cleanUrl(location.href));
 
@@ -80,6 +92,9 @@ export function showPhone(mount) {
       chrome.attach(frame.contentWindow);
       attachScroll(frame.contentWindow, { content: bouncing });
       keyboard.attach(d);
+      shadeStatus(d);
+      new MutationObserver(() => shadeStatus(d)).observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      frame.contentWindow.addEventListener('pagehide', () => status.classList.remove('is-veiled'));
       new MutationObserver(keyboard.refresh).observe(d.body, { subtree: true, childList: true });
     } catch { /* pagina di un altro sito: il QR resta l'ultimo valido */ }
   });

@@ -3,7 +3,7 @@
 **Link:** https://danielecapoferri.github.io/newsurvey/ · repo: https://github.com/danielecapoferri/newsurvey (pubblica)
 
 Un link solo, modulare: **long press** (0,6 s) su una schermata apre il pannello "Componi il survey". Il link senza parametri è la base v0.
-Le versioni precedenti (v0, v1, v1.1, v1.2, v2, v2.1, v3) restano congelate nel prototipo `../prototipo-web/` e nei loro link, raggiungibili dal pannello.
+Le versioni precedenti (v0, v1, v1.1, v1.2, v2, v2.1, v3) restano congelate nel prototipo `../prototipo-web/` e nei loro link (non sono più nel pannello).
 
 ## Moduli
 La configurazione sta nel link; le scelte di base non compaiono. Un valore sconosciuto torna alla base.

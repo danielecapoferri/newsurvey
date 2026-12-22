@@ -65,21 +65,6 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .vs-apply { flex: 1; background: var(--vs-text); color: #1f1e1d; font-weight: 600; }
 .vs-btn:disabled, .vs-apply:disabled { opacity: 0.4; cursor: default; }
 
-/* versioni precedenti, chiuse di default */
-.vs-old { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 4px; font-size: 15px; color: var(--vs-muted); }
-.vs-old .vs-arrow { transition: transform 180ms ease; }
-.vs-old[aria-expanded="true"] .vs-arrow { transform: rotate(90deg); }
-.vs-list { display: flex; flex-direction: column; gap: 6px; margin-top: -10px; }
-.vs-list[hidden] { display: none; }
-.vs-row {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px;
-  border-radius: 12px; background: var(--vs-row); color: var(--vs-text); text-align: left;
-}
-.vs-row:active { background: var(--vs-row-press); }
-.vs-name { min-width: 36px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.vs-desc { flex: 1; font-size: 15px; color: var(--vs-muted); }
-.vs-arrow { display: flex; color: var(--vs-muted); }
-
 /* anello del long press: si riempie mentre tieni premuto */
 .vs-ring {
   position: fixed; z-index: 999; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none;

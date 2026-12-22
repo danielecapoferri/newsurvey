@@ -60,18 +60,6 @@ const { OPTIONS, BASE, sameConfig, configQuery } = __req("js/core/config.js");
 const LONG_PRESS_MS = 600;
 const MOVE_TOLERANCE = 10; // px: oltre, è uno scroll e non un long press
 
-// Versioni congelate, nei loro link di sempre
-const PROD = 'https://danielecapoferri.github.io';
-const OLD = [
-  { name: 'v0', desc: 'Header con logo', url: `${PROD}/newsurveyv1/v0/` },
-  { name: 'v1', desc: 'Testo digitato', url: `${PROD}/newsurveyv1/` },
-  { name: 'v1.1', desc: 'Testo normale', url: `${PROD}/newsurveyv1/v1.1/` },
-  { name: 'v1.2', desc: 'Step intermedio', url: `${PROD}/newsurveyv1/v1.2/` },
-  { name: 'v2', desc: 'Immo', url: `${PROD}/newsurveyv2/` },
-  { name: 'v2.1', desc: 'Email a parte', url: `${PROD}/newsurveyv2/v2.1/` },
-  { name: 'v3', desc: 'Intestatari in modale', url: `${PROD}/newsurveyv1/v3/` },
-];
-
 const fresh = (url) => {
   const u = new URL(url);
   u.searchParams.set('reset', '1');
@@ -82,8 +70,6 @@ const linkFor = (cfg) => {
   const q = configQuery(cfg);
   return location.origin + location.pathname + (q ? `?${q}` : '');
 };
-
-const CHEVRON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function initConfigPanel(current) {
   let sheet = null;
@@ -118,19 +104,10 @@ function initConfigPanel(current) {
       base.disabled = sameConfig(pick, BASE);
     }
 
-    const oldList = h('div', { class: 'vs-list', hidden: true }, OLD.map((v) => h('button', {
-      type: 'button', class: 'vs-row', on: { click: () => { location.href = fresh(v.url); } },
-    }, h('span', { class: 'vs-name', text: v.name }), h('span', { class: 'vs-desc', text: v.desc }), h('span', { class: 'vs-arrow', html: CHEVRON }))));
-    const oldToggle = h('button', { type: 'button', class: 'vs-old', 'aria-expanded': 'false', on: { click: () => {
-      oldList.hidden = !oldList.hidden;
-      oldToggle.setAttribute('aria-expanded', String(!oldList.hidden));
-      if (!oldList.hidden) oldList.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    } } }, h('span', {}, 'Versioni precedenti'), h('span', { class: 'vs-arrow', html: CHEVRON }));
-
     const grip = h('div', { class: 'vs-grip' }, h('div', { class: 'vs-handle' }), h('h2', { class: 'vs-title', text: 'Componi il survey' }));
     const panel = h('div', { class: 'vs-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Componi il survey' },
       grip,
-      h('div', { class: 'vs-body' }, groups, oldToggle, oldList),
+      h('div', { class: 'vs-body' }, groups),
       h('div', { class: 'vs-foot' }, base, apply));
     sync();
 
@@ -2263,6 +2240,18 @@ function showPhone(mount) {
       h('i', { class: 'ph-island' }),
       h('i', { class: 'ph-home' })));
 
+  // quando si apre una bottom sheet il velo scuro copre anche la fascia dell'orologio, come sul telefono:
+  // stesso colore e stessi tempi del velo che c'è nella pagina
+  function shadeStatus(d) {
+    const veil = d.querySelector('.vs-root.is-open .vs-scrim, .sheet-overlay.is-open');
+    if (veil) {
+      const s = d.defaultView.getComputedStyle(veil);
+      status.style.setProperty('--veil', s.backgroundColor);
+      status.style.setProperty('--veil-time', s.transitionDuration);
+    }
+    status.classList.toggle('is-veiled', !!veil);
+  }
+
   const drawQr = (u) => { qr.innerHTML = qrSvg(u.toString()); };
   drawQr(cleanUrl(location.href));
 
@@ -2279,6 +2268,9 @@ function showPhone(mount) {
       chrome.attach(frame.contentWindow);
       attachScroll(frame.contentWindow, { content: bouncing });
       keyboard.attach(d);
+      shadeStatus(d);
+      new MutationObserver(() => shadeStatus(d)).observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      frame.contentWindow.addEventListener('pagehide', () => status.classList.remove('is-veiled'));
       new MutationObserver(keyboard.refresh).observe(d.body, { subtree: true, childList: true });
     } catch { /* pagina di un altro sito: il QR resta l'ultimo valido */ }
   });
