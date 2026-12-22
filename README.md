@@ -37,6 +37,8 @@ Nella cornice il survey è mostrato dentro **Chrome per iOS** (tema chiaro, indi
 
 Quando si scrive sale una tastiera iOS simulata (lettere, email o tastierino secondo il campo): si usa cliccando i tasti o con la tastiera del computer. Ha l'aspetto dell'ultima iOS (Liquid Glass), con misure e colori dalle immagini ufficiali Apple. File: `js/phone-keyboard.js`, `css/phone-keyboard.css`.
 
+Con la tastiera la pagina si sposta come su iPhone (regola del codice di WebKit): il campo toccato va al centro dello spazio visibile, anche se si vedeva già, fermandosi solo in cima o in fondo alla pagina. In una modale sale tutta la schermata. Sopra i tasti c'è la barra di Chrome, dallo screen di Daniele.
+
 Invio (tasto del computer o tasto blu della tastiera simulata) vale come un tocco sulla CTA della schermata o della modale; se la CTA è spenta il cursore resta nel campo. Sul telefono vero Invio chiude la tastiera. File: `js/core/enter.js`.
 
 ## Flusso della base

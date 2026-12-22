@@ -2054,7 +2054,7 @@ __defs["js/phone-chrome.js"] = (__exp) => {
 const { h } = __req("js/core/dom.js");
 const CHROME_OPEN = 130;  // indirizzo 62 + pulsanti 68
 const CHROME_SMALL = 54;  // solo il dominio
-const CHROME_TIP = 30;    // dominio sopra la tastiera
+const CHROME_TIP = 22;    // dominio sopra la tastiera
 const TIME = 350;                // durata di apertura e chiusura, come in css
 
 // valori di Chrome
@@ -2251,7 +2251,7 @@ function showPhone(mount) {
   const qr = h('div', { class: 'ph-qr' });
   // il telefono mostra il survey dentro Chrome per iOS: la pagina finisce dove iniziano le sue barre
   const chrome = createChrome({ domain: DOMAIN, onInset: (px) => frame.style.setProperty('--below', `${px}px`) });
-  const keyboard = createKeyboard({ covered: () => KB_H + CHROME_TIP - chrome.inset(), onToggle: chrome.setKeyboard });
+  const keyboard = createKeyboard({ covered: () => KB_H + CHROME_TIP - chrome.inset(), onToggle: chrome.setKeyboard, onPan: (px) => { frame.style.transform = px ? `translateY(${-px}px)` : ''; } });
   const status = h('div', { class: 'ph-status', 'aria-hidden': 'true', html: STATUS, on: { click: () => { frame.contentWindow.scrollTo({ top: 0, behavior: 'smooth' }); chrome.expand(); } } }); // tocco sull'orologio: torna in cima
   const phone = h('div', { class: 'ph-body' },
     ['mute', 'up', 'down', 'power'].map((b) => h('i', { class: `ph-key is-${b}` })),
@@ -2317,12 +2317,12 @@ __exp.showPhone = showPhone;
 };
 __defs["js/phone-keyboard.js"] = (__exp) => {
 // TASTIERA SIMULATA: solo dentro la cornice iPhone (js/phone-frame.js). Sul telefono vero c'è quella del sistema.
-// Sale quando un campo è attivo e, come su iOS, copre la pagina senza ridimensionarla: è la pagina che scorre
-// quanto basta per lasciare visibile il campo. Si scrive sia con la tastiera del computer sia toccando i tasti.
+// Sale quando un campo è attivo e, come su iOS, copre la pagina senza ridimensionarla: è la pagina che si sposta
+// per portare il campo al centro dello spazio visibile. Si scrive sia con la tastiera del computer sia toccando i tasti.
 
 const { h } = __req("js/core/dom.js");
-const KB_H = 360; // capsula con frecce e spunta + tasti, su uno schermo da 852
-const LIST_H = 196; // elenco dei comuni sotto il campo: deve restare visibile anche lui
+const KB_H = 385; // barra di Chrome (81) + tasti (304): misure dallo screen di Daniele del 2026-12-22
+const GLIDE = 300; // ms dello spostamento della pagina
 const LETTERS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const SYMBOLS = ['1234567890', '-/:;()€&@"', ".,?!'"];
 const PAD = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']];
@@ -2335,25 +2335,29 @@ const ICON = {
   enter: svg('<path d="M19 6v4.5a3 3 0 0 1-3 3H5m4-4-4 4 4 4"/>', 24),
   next: svg('<path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5"/>', 24, 'style="stroke-width:2"'),
   search: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>', 24, 'style="stroke-width:2"'),
-  done: svg('<path d="m5 12.5 4.8 5L19 6.5"/>', 24, 'style="stroke-width:2"'),
-  up: svg('<path d="m5 15 7-7 7 7"/>', 24, 'style="stroke-width:2"'),
-  down: svg('<path d="m5 9 7 7 7-7"/>', 24, 'style="stroke-width:2"'),
+  pass: svg('<circle cx="6.5" cy="12" r="4.7"/><circle cx="6.5" cy="12" r="1" fill="currentColor"/><path d="M11 10.5h11.5v3.5h-1.5v2h-3.5v-2H11"/>', 25, 'style="stroke-width:1.8"'),
+  card: svg('<rect x="1.8" y="4" width="20.4" height="16" rx="2.6"/><path d="M2 9h20" style="stroke-width:2.6"/><path d="M6 15.5h2.5" style="stroke-width:2.6"/>', 23, 'style="stroke-width:1.9"'),
+  pin: svg('<path d="M12 22.5c4.3-5 6.7-9 6.7-13a6.7 6.7 0 0 0-13.4 0c0 4 2.4 8 6.7 13Z"/><circle cx="12" cy="9.5" r="1.7" fill="currentColor"/>', 23, 'style="stroke-width:1.9"'),
+  hide: svg('<rect x="1.5" y="3" width="21" height="13.5" rx="2.2"/><path d="M5.5 7h.01M8.8 7h.01M12 7h.01M15.2 7h.01M18.5 7h.01M5.5 10h.01M8.8 10h.01M12 10h.01M15.2 10h.01M18.5 10h.01M8 13.2h8M8.5 20l3.5 1.7 3.5-1.7"/>', 25, 'style="stroke-width:1.7"'),
   emoji: svg('<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.7 2.4 2.5 4 2.5s3-.8 4-2.5M9 9.5v.01M15 9.5v.01"/>', 28),
   mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', 28),
 };
 
 // covered: quanti px in basso della pagina finiscono sotto la tastiera · onToggle: altezza della tastiera quando sale, 0 quando scende
-function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
+// onPan: di quanti px sale tutta la schermata (campi dentro una modale fissa)
+function createKeyboard({ covered = () => KB_H, onToggle = () => {}, onPan = () => {} } = {}) {
   const keys = h('div', { class: 'kb-keys' });
-  const prevKey = h('span', { class: 'kb-nav', dataset: { act: 'prev' }, html: ICON.up });
-  const nextKey = h('span', { class: 'kb-nav', dataset: { act: 'next' }, html: ICON.down });
   const el = h('div', { class: 'kb', 'aria-hidden': 'true' },
-    h('div', { class: 'kb-bar' }, prevKey, nextKey, h('span', { class: 'kb-done', dataset: { act: 'close' }, html: ICON.done })),
+    // barra di Chrome: password, carte e indirizzi sono solo grafica, a destra si chiude la tastiera
+    h('div', { class: 'kb-bar' },
+      h('div', { class: 'kb-fill' }, ['pass', 'card', 'pin'].map((n) => h('span', { html: ICON[n] }))),
+      h('span', { class: 'kb-hide', dataset: { act: 'close' }, html: ICON.hide })),
     keys);
 
   let doc = null, field = null, mode = '', page = 'abc', shift = false;
-  let closeTimer = null, spaceTimer = null, repeat = null, recheck = null, pointerDown = false;
-  let spaced = null; // elemento a cui è stato aggiunto spazio in fondo per poter scorrere
+  let closeTimer = null, repeat = null, recheck = null, pointerDown = false;
+  let spaced = false; // spazio aggiunto in fondo alla pagina per poter scorrere
+  let pan = 0, moving = 0;
 
   // ---------- disegno ----------
   const key = (label, data, cls = '') => h('span', { class: `kb-k ${cls}`, dataset: data }, h('i', { html: label }));
@@ -2392,10 +2396,6 @@ function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
 
   // ---------- campi ----------
   const isField = (t) => !!t && t.matches?.(FIELD) && !t.readOnly && !t.disabled;
-  const siblings = () => {
-    const root = field.closest('.fm') || field.closest('.screen') || doc;
-    return [...root.querySelectorAll(FIELD)].filter((f) => isField(f) && f.getClientRects().length && !f.closest('.is-collapsed'));
-  };
 
   function open(target) {
     clearTimeout(closeTimer);
@@ -2405,41 +2405,61 @@ function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
     page = 'abc';
     shift = mode === 'text' && autoShift();
     draw();
-    const all = siblings(), i = all.indexOf(field);
-    prevKey.classList.toggle('is-off', i <= 0);
-    nextKey.classList.toggle('is-off', i < 0 || i === all.length - 1);
     el.classList.add('is-open');
     onToggle(KB_H);
     afterPointer(reveal);
     clearTimeout(recheck);
-    recheck = setTimeout(() => afterPointer(reveal), 420); // un errore comparso sopra può averlo spinto più giù
+    recheck = setTimeout(() => afterPointer(keepVisible), 480); // campo toccato mentre la schermata stava ancora entrando
   }
 
-  // lascia visibile il campo sopra la tastiera
+  // ---------- la pagina accompagna il campo, con la regola di iOS (WebKit, _zoomToFocusRect) ----------
+  // Appena si tocca un campo, il campo va al centro dello spazio rimasto sopra la tastiera, anche se si vedeva già;
+  // ci si ferma solo in cima o in fondo alla pagina. In una modale fissa si sposta tutta la schermata, testata compresa.
+  const fixedRoot = () => { for (let n = field; n && n !== doc.body; n = n.parentElement) if (doc.defaultView.getComputedStyle(n).position === 'fixed') return n; return null; };
+  // posizione del campo; se la modale sta ancora entrando vale già quella d'arrivo
+  function fieldBox(root) {
+    const b = (field.closest('.tf-box') || field).getBoundingClientRect();
+    const shift = root ? root.offsetTop - root.getBoundingClientRect().top : 0;
+    return { top: b.top + shift, bottom: b.bottom + shift, height: b.height };
+  }
+
   function reveal() {
     if (!field || !field.isConnected) return;
-    const view = doc.defaultView, hidden = covered(), visible = view.innerHeight - hidden;
-    const modal = field.closest('.fm-body');
-    const scroller = modal || doc.scrollingElement;
-    const box = (field.closest('.tf-box') || field).getBoundingClientRect();
-    const top = modal ? modal.getBoundingClientRect().top : 0;
-    clearTimeout(spaceTimer);
-    addSpace(modal || doc.body, modal ? Math.max(0, modal.getBoundingClientRect().bottom - visible) + 32 : hidden);
-    const list = field.getAttribute('role') === 'combobox' ? LIST_H : 0;
-    if (list && box.bottom + list > visible) { scroller.scrollBy({ top: box.bottom + list - visible, behavior: 'smooth' }); return; }
-    if (box.top >= top + 8 && box.bottom + 16 <= visible) return;
-    scroller.scrollBy({ top: box.top + box.height / 2 - (top + visible) / 2, behavior: 'smooth' });
+    const hidden = covered(), visible = doc.defaultView.innerHeight - hidden;
+    const root = fixedRoot(), box = fieldBox(root), wanted = box.top + box.height / 2 - visible / 2;
+    if (root) { glide(() => pan, setPan, Math.min(hidden, Math.max(0, wanted))); return; }
+    const page = doc.scrollingElement;
+    doc.body.style.paddingBottom = `${hidden}px`; // la tastiera copre la pagina: serve spazio per scorrere fino in fondo
+    spaced = true;
+    const max = page.scrollHeight - doc.defaultView.innerHeight;
+    glide(() => page.scrollTop, (v) => { page.scrollTop = v; }, Math.min(max, Math.max(0, page.scrollTop + wanted)));
   }
 
-  function addSpace(target, px) {
-    if (spaced === target) return;
-    dropSpace();
-    spaced = target;
-    target.style.paddingBottom = `${px}px`;
+  /** Scrivendo, la pagina si muove di nuovo solo se il campo è finito fuori vista */
+  function keepVisible() {
+    if (!field || !field.isConnected) return;
+    const box = fieldBox(fixedRoot()), visible = doc.defaultView.innerHeight - covered();
+    if (box.top - pan < 0 || box.bottom - pan > visible) reveal();
   }
+
+  function setPan(v) { pan = v; onPan(v); }
+
+  function glide(get, set, to, done) {
+    const w = doc.defaultView, from = get();
+    w.cancelAnimationFrame(moving);
+    if (Math.abs(to - from) < 1) { done?.(); return; }
+    let t0 = null;
+    const step = (now) => {
+      t0 ??= now;
+      const k = Math.min(1, (now - t0) / GLIDE), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+      set(from + (to - from) * e);
+      if (k < 1) moving = w.requestAnimationFrame(step); else done?.();
+    };
+    moving = w.requestAnimationFrame(step);
+  }
+
   function dropSpace() {
-    if (spaced) spaced.style.paddingBottom = '';
-    spaced = null;
+    if (spaced && !field) { doc.body.style.paddingBottom = ''; spaced = false; }
   }
 
   function close() {
@@ -2447,17 +2467,15 @@ function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
     field = null;
     el.classList.remove('is-open');
     onToggle(0);
+    if (pan) glide(() => pan, setPan, 0);
     if (!spaced) return;
-    // la pagina torna al suo fondo in modo morbido, poi si toglie lo spazio aggiunto
-    const target = spaced, scroller = target === doc.body ? doc.scrollingElement : target;
-    const was = scroller.scrollTop, pad = target.style.paddingBottom;
-    target.style.paddingBottom = '';
-    const max = scroller.scrollHeight - scroller.clientHeight;
-    target.style.paddingBottom = pad;
-    scroller.scrollTop = was;
-    if (was > max) scroller.scrollTo({ top: max, behavior: 'smooth' });
-    clearTimeout(spaceTimer);
-    spaceTimer = setTimeout(dropSpace, 360);
+    // la pagina resta dov'è; se era oltre il suo fondo ci torna in modo morbido, poi si toglie lo spazio aggiunto
+    const page = doc.scrollingElement, was = page.scrollTop, pad = doc.body.style.paddingBottom;
+    doc.body.style.paddingBottom = '';
+    const max = page.scrollHeight - doc.defaultView.innerHeight;
+    doc.body.style.paddingBottom = pad;
+    page.scrollTop = was;
+    glide(() => page.scrollTop, (v) => { page.scrollTop = v; }, Math.min(was, max), dropSpace);
   }
 
   // Con il tasto del mouse ancora giù la pagina non deve muoversi, o il click cadrebbe su un altro elemento
@@ -2488,10 +2506,6 @@ function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
     else if (data.act === 'close') field.blur();
     // come il tasto Invio del computer: ci pensa la pagina (js/core/enter.js)
     else if (data.act === 'enter') field.dispatchEvent(new (doc.defaultView.KeyboardEvent)('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    else if (data.act === 'prev' || data.act === 'next') {
-      const all = siblings();
-      all[all.indexOf(field) + (data.act === 'next' ? 1 : -1)]?.focus();
-    }
   }
   const stopRepeat = () => { clearTimeout(repeat); clearInterval(repeat); repeat = null; };
   el.addEventListener('pointerdown', (e) => {
@@ -2524,8 +2538,11 @@ function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
   }
 
   function attach(d) {
-    clearTimeout(closeTimer); clearTimeout(spaceTimer);
-    doc = d; field = null; spaced = null; pointerDown = false;
+    clearTimeout(closeTimer); clearTimeout(recheck);
+    doc = d; field = null; spaced = false; pointerDown = false;
+    setPan(0);
+    // se si scorre a mano, comanda la mano
+    ['wheel', 'phone-gesture'].forEach((t) => d.defaultView.addEventListener(t, () => { if (field) d.defaultView.cancelAnimationFrame(moving); }, { passive: true }));
     el.classList.remove('is-open');
     d.addEventListener('pointerdown', () => { pointerDown = true; }, true);
     ['pointerup', 'pointercancel'].forEach((t) => d.addEventListener(t, () => { pointerDown = false; }, true));
@@ -2534,7 +2551,7 @@ function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
       clearTimeout(closeTimer);
       afterPointer(() => { closeTimer = setTimeout(() => { if (doc === d && !isField(d.activeElement)) close(); }, 20); });
     });
-    d.addEventListener('input', refreshShift);
+    d.addEventListener('input', () => { refreshShift(); keepVisible(); });
     // i tasti premuti sulla tastiera del computer si accendono anche su quella simulata
     d.addEventListener('keydown', (e) => {
       if (!field) return;
@@ -2562,10 +2579,12 @@ __defs["js/phone-scroll.js"] = (__exp) => {
 // A ogni movimento manda alla pagina l'evento 'phone-gesture', che phone-chrome.js usa per le barre.
 
 const SLOP = 10;          // px prima che un tocco diventi trascinamento
-const RUBBER = 0.55;      // resistenza dell'elastico di iOS
+const RUBBER = 0.35;      // cedevolezza dell'elastico (iOS usa 0.55 con il dito; con mouse e trackpad risultava esagerato)
 const SPRING = 10.9;      // molla del ritorno (risposta di circa 0,57 s, senza oscillare)
 const FRICTION = 0.998;   // inerzia di iOS: velocità rimasta dopo ogni ms
-const WHEEL_PULL = 260;   // oltre questa corsa rotella e trackpad non tirano più
+const WHEEL_PULL = 110;   // oltre questa corsa rotella e trackpad non tirano più: la pagina si sposta al massimo di circa 36 px
+const BOUNCE = 900;       // velocità massima (px/s) con cui l'inerzia supera il bordo: circa 30 px
+const RELEASE = 300;      // idem quando si lascia la pagina già tirata
 const WHEEL_IDLE = 120;   // ms senza eventi: dita staccate dal trackpad
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -2630,7 +2649,7 @@ function attachScroll(win, { content = (d) => d.body } = {}) {
       speed *= FRICTION ** ms;
       signal();
       area.scrollTop = pos = clamp(to, 0, max);
-      if (to < 0 || to > max) mode = 'spring';
+      if (to < 0 || to > max) { speed = clamp(speed, -BOUNCE, BOUNCE); mode = 'spring'; }
       else if (Math.abs(speed) < 13) { stop(); return; }
     } else return;
     raf = win.requestAnimationFrame(tick);
@@ -2682,7 +2701,7 @@ function attachScroll(win, { content = (d) => d.body } = {}) {
     const a = d.trail[0], b = d.trail[d.trail.length - 1];
     const fresh = e && b && e.timeStamp - b[0] < 60 && b[0] > a[0]; // dito fermo prima di staccarsi: niente inerzia
     speed = fresh ? clamp((-(b[1] - a[1]) / (b[0] - a[0])) * 1000, -5000, 5000) : 0;
-    if (offset) play('spring');
+    if (offset) { speed = clamp(speed, -RELEASE, RELEASE); play('spring'); }
     else if (Math.abs(speed) > 50) { pos = area.scrollTop; play('coast'); }
   }
   win.addEventListener('pointerup', end, true);
@@ -2721,7 +2740,7 @@ function attachScroll(win, { content = (d) => d.body } = {}) {
     // cinque valori in calo di fila: le dita sono già staccate, è solo inerzia
     const coasting = sizes.length === 5 && sizes.every((v, i) => !i || v <= sizes[i - 1]) && sizes[4] < sizes[0] * 0.85;
     if (coasting) {
-      if (!offset) speed = clamp((dy / clamp(gap, 8, 40)) * 1000, -1800, 1800);
+      if (!offset) speed = clamp((dy / clamp(gap, 8, 40)) * 1000, -BOUNCE, BOUNCE);
       else if (mode !== 'spring') speed = 0;
       spent = true;
       play('spring');

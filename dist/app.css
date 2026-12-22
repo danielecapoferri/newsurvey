@@ -1026,6 +1026,7 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
   background: #fff; display: flex; flex-direction: column; isolation: isolate;
 }
 .ph-status {
+  position: relative; z-index: 1; background: #fff; /* copre la pagina quando sale con la tastiera */
   flex: none; height: 59px; padding: 0 30px 0 52px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: space-between; color: #000; user-select: none;
 }
@@ -1063,8 +1064,8 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
    Aspetto dell'ultima iOS (Liquid Glass). Misure e colori dei tasti dalle immagini ufficiali Apple
    (Human Interface Guidelines > Virtual keyboards), portate su uno schermo da 393. */
 .kb {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 360px;
-  display: flex; flex-direction: column; gap: 8px; color: #000;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 385px;
+  display: flex; flex-direction: column; color: #000; background: #fff; border-radius: 0 0 55px 55px;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   transform: translateY(100%); visibility: hidden; pointer-events: none;
   transition: transform .38s cubic-bezier(.32, .72, 0, 1), visibility 0s .38s;
@@ -1073,18 +1074,16 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .kb.is-open { transform: none; visibility: visible; transition-delay: 0s; }
 .kb svg { display: block; }
 
-/* barra dei moduli web: capsula di vetro staccata dalla tastiera, la pagina si intravede dietro */
+/* barra di Chrome sopra la tastiera: fondo pieno come quello dell'indirizzo, la pagina finisce lì sopra */
 .kb-bar {
-  flex: none; height: 48px; margin: 0 16px; padding: 0 6px; pointer-events: auto;
-  display: flex; align-items: center; border-radius: 24px;
-  background: rgba(255, 255, 255, .72);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .06), 0 6px 24px rgba(0, 0, 0, .12);
+  flex: none; height: 81px; padding: 10px 12px 0; box-sizing: border-box; pointer-events: auto;
+  display: flex; align-items: flex-start; justify-content: space-between; border-top: 1px solid #e6e8eb; color: #1f2123;
 }
-.kb-nav, .kb-done { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.kb-nav.is-off { color: #b4b6ba; pointer-events: none; }
-.kb-done { margin-left: auto; }
-.kb-bar .is-down { opacity: .4; }
+.kb-fill, .kb-hide { border-radius: 29px; background: #fff; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .06), 0 2px 14px rgba(0, 0, 0, .1); }
+.kb-fill { height: 58px; padding: 0 9px; display: flex; align-items: center; }
+.kb-fill span { width: 45px; display: flex; justify-content: center; }
+.kb-hide { width: 48px; height: 48px; margin-top: 5px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.kb-hide.is-down { opacity: .4; }
 
 .kb-keys {
   flex: 1; padding: 16px 6px 0; pointer-events: auto;
@@ -1136,7 +1135,7 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .cr.is-small { cursor: pointer; }
 
 /* sopra la tastiera: il resto della barra le resta dietro, bianco */
-.cr.is-keyboard { overflow: visible; transform: translateY(calc(24px - var(--kb))); box-shadow: 0 -.5px 0 #d5d7da, 0 90px 0 #fff; }
+.cr.is-keyboard { overflow: visible; transform: translateY(calc(32px - var(--kb))); box-shadow: 0 -.5px 0 #d5d7da, 0 90px 0 #fff; }
 
 .cr-btn {
   position: absolute; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation;
@@ -1158,6 +1157,7 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
   display: flex; align-items: center; justify-content: center; border-radius: 23px;
   background: rgba(232, 234, 237, var(--p));
 }
+.is-keyboard .cr-pill { height: 26px; }
 .cr-domain { font-size: 17px; line-height: 22px; color: #000; transform: scale(calc(.75 + .25 * var(--p))); }
 
 .cr-tools {

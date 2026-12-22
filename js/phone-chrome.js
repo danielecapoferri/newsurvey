@@ -11,7 +11,7 @@ import { h } from './core/dom.js';
 
 export const CHROME_OPEN = 130;  // indirizzo 62 + pulsanti 68
 export const CHROME_SMALL = 54;  // solo il dominio
-export const CHROME_TIP = 30;    // dominio sopra la tastiera
+export const CHROME_TIP = 22;    // dominio sopra la tastiera
 const TIME = 350;                // durata di apertura e chiusura, come in css
 
 // valori di Chrome

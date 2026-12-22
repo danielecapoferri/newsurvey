@@ -52,7 +52,7 @@ export function showPhone(mount) {
   const qr = h('div', { class: 'ph-qr' });
   // il telefono mostra il survey dentro Chrome per iOS: la pagina finisce dove iniziano le sue barre
   const chrome = createChrome({ domain: DOMAIN, onInset: (px) => frame.style.setProperty('--below', `${px}px`) });
-  const keyboard = createKeyboard({ covered: () => KB_H + CHROME_TIP - chrome.inset(), onToggle: chrome.setKeyboard });
+  const keyboard = createKeyboard({ covered: () => KB_H + CHROME_TIP - chrome.inset(), onToggle: chrome.setKeyboard, onPan: (px) => { frame.style.transform = px ? `translateY(${-px}px)` : ''; } });
   const status = h('div', { class: 'ph-status', 'aria-hidden': 'true', html: STATUS, on: { click: () => { frame.contentWindow.scrollTo({ top: 0, behavior: 'smooth' }); chrome.expand(); } } }); // tocco sull'orologio: torna in cima
   const phone = h('div', { class: 'ph-body' },
     ['mute', 'up', 'down', 'power'].map((b) => h('i', { class: `ph-key is-${b}` })),

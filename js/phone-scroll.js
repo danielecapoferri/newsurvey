@@ -8,10 +8,12 @@
 // A ogni movimento manda alla pagina l'evento 'phone-gesture', che phone-chrome.js usa per le barre.
 
 const SLOP = 10;          // px prima che un tocco diventi trascinamento
-const RUBBER = 0.55;      // resistenza dell'elastico di iOS
+const RUBBER = 0.35;      // cedevolezza dell'elastico (iOS usa 0.55 con il dito; con mouse e trackpad risultava esagerato)
 const SPRING = 10.9;      // molla del ritorno (risposta di circa 0,57 s, senza oscillare)
 const FRICTION = 0.998;   // inerzia di iOS: velocità rimasta dopo ogni ms
-const WHEEL_PULL = 260;   // oltre questa corsa rotella e trackpad non tirano più
+const WHEEL_PULL = 110;   // oltre questa corsa rotella e trackpad non tirano più: la pagina si sposta al massimo di circa 36 px
+const BOUNCE = 900;       // velocità massima (px/s) con cui l'inerzia supera il bordo: circa 30 px
+const RELEASE = 300;      // idem quando si lascia la pagina già tirata
 const WHEEL_IDLE = 120;   // ms senza eventi: dita staccate dal trackpad
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -76,7 +78,7 @@ export function attachScroll(win, { content = (d) => d.body } = {}) {
       speed *= FRICTION ** ms;
       signal();
       area.scrollTop = pos = clamp(to, 0, max);
-      if (to < 0 || to > max) mode = 'spring';
+      if (to < 0 || to > max) { speed = clamp(speed, -BOUNCE, BOUNCE); mode = 'spring'; }
       else if (Math.abs(speed) < 13) { stop(); return; }
     } else return;
     raf = win.requestAnimationFrame(tick);
@@ -128,7 +130,7 @@ export function attachScroll(win, { content = (d) => d.body } = {}) {
     const a = d.trail[0], b = d.trail[d.trail.length - 1];
     const fresh = e && b && e.timeStamp - b[0] < 60 && b[0] > a[0]; // dito fermo prima di staccarsi: niente inerzia
     speed = fresh ? clamp((-(b[1] - a[1]) / (b[0] - a[0])) * 1000, -5000, 5000) : 0;
-    if (offset) play('spring');
+    if (offset) { speed = clamp(speed, -RELEASE, RELEASE); play('spring'); }
     else if (Math.abs(speed) > 50) { pos = area.scrollTop; play('coast'); }
   }
   win.addEventListener('pointerup', end, true);
@@ -167,7 +169,7 @@ export function attachScroll(win, { content = (d) => d.body } = {}) {
     // cinque valori in calo di fila: le dita sono già staccate, è solo inerzia
     const coasting = sizes.length === 5 && sizes.every((v, i) => !i || v <= sizes[i - 1]) && sizes[4] < sizes[0] * 0.85;
     if (coasting) {
-      if (!offset) speed = clamp((dy / clamp(gap, 8, 40)) * 1000, -1800, 1800);
+      if (!offset) speed = clamp((dy / clamp(gap, 8, 40)) * 1000, -BOUNCE, BOUNCE);
       else if (mode !== 'spring') speed = 0;
       spent = true;
       play('spring');
