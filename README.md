@@ -31,7 +31,6 @@ Finalità (senza occhiello) → Prezzo casa → Importo mutuo → Comune (box ci
 - Step nuovi: `js/steps/prezzo.js`, `js/steps/importo.js` (regole e messaggi in `js/steps/progetto.js`)
 - Header con logo che scorre con la pagina: `css/header.css` + `headerLogo` in `js/core/router.js`
 - Animazioni come la v1.1 (`titleEffect: 'block'`)
-- Selettore versioni: long press di 0,6 s (`js/components/version-switcher.js`)
 
 ## In locale
 ```bash
