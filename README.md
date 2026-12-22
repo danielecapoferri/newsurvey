@@ -11,13 +11,14 @@ La configurazione sta nel link; le scelte di base non compaiono. Un valore scono
 | Scelta | Parametro | Valori (il primo è la base) |
 |---|---|---|
 | UI | `ui` | `standard` ("Minimal" nel pannello) · `digitato` ("Chat", titolo parola per parola) · `immo` (mascotte e logo esteso) |
-| Prezzo e mutuo | `progetto` | `separati` (due step) · `insieme` |
-| Cosa ottieni con la stima | `stima` | `no` · `si` (dopo tempo, o dopo fase se tempo non c'è) |
-| Email e dati | `dati` | `anagrafici` · `email-step` · `email-finale` · `modale` (dati ed email nella modale) |
+| Prezzo casa e importo mutuo | `progetto` | `separati` (due step) · `insieme` |
+| Schermata value proof | `stima` | `no` · `si` (dopo tempo, o dopo fase se tempo non c'è) |
+| Email | `dati` | `anagrafici` · `email-step` · `email-finale` |
+| Dati anagrafici (+ email) come modale | `dati` | No = la scelta di "Email" · Sì = `modale` |
 
 Esempio: `?ui=immo&progetto=insieme&stima=si&dati=modale`
 
-- "Email e dati" è una scelta sola: modale ed email altrove non possono convivere
+- "Email" e "come modale" sono due campi nel pannello ma una scelta sola (`dati`): accendere uno spegne l'altro, modale ed email altrove non possono convivere
 - Loader "Preparazione stima" solo con email nel finale e UI non Immo
 - La barra di avanzamento si ricalcola da sola
 - Opzioni: `js/core/config.js` · flusso: `js/flows/base.js` · pannello: `js/components/config-panel.js` · UI Immo: `css/immo.css`, `js/components/immo.js`

@@ -6,6 +6,7 @@
 //
 // Email e modale stanno nella stessa scelta ("dati") apposta: così non possono convivere
 // l'email spostata e la modale, che l'email ce l'ha già dentro (decisione Daniele 2026-12-22).
+// Nel pannello la modale ha però un campo suo, No/Sì (`toggle`): accenderla spegne la scelta dell'email e viceversa.
 
 export const OPTIONS = [
   {
@@ -17,27 +18,28 @@ export const OPTIONS = [
     ],
   },
   {
-    key: 'progetto', label: 'Prezzo e mutuo',
+    key: 'progetto', label: 'Prezzo casa e importo mutuo',
     values: [
       { value: 'separati', label: 'Due step' },
       { value: 'insieme', label: 'Insieme' },
     ],
   },
   {
-    key: 'stima', label: 'Cosa ottieni con la stima',
+    key: 'stima', label: 'Schermata value proof',
     values: [
       { value: 'no', label: 'No' },
       { value: 'si', label: 'Sì' },
     ],
   },
   {
-    key: 'dati', label: 'Email e dati', layout: 'grid',
+    key: 'dati', label: 'Email', layout: 'auto',
     values: [
       { value: 'anagrafici', label: 'Negli anagrafici' },
       { value: 'email-step', label: 'Step a parte' },
       { value: 'email-finale', label: 'Nel finale' },
-      { value: 'modale', label: 'Tutto nella modale' },
+      { value: 'modale' }, // senza label: si accende dal campo qui sotto
     ],
+    toggle: { value: 'modale', label: 'Dati anagrafici (+ email) come modale' },
   },
 ];
 

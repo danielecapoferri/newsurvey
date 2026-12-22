@@ -925,7 +925,7 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .vs-root.is-open .vs-scrim { opacity: 1; }
 
 .vs-sheet {
-  position: absolute; left: 50%; bottom: 0; width: 100%; max-width: 768px; max-height: 92dvh;
+  position: absolute; left: 50%; bottom: 0; width: 100%; max-width: 768px; max-height: 95dvh;
   translate: -50% 0;
   box-sizing: border-box; display: flex; flex-direction: column;
   background: var(--vs-bg); color: var(--vs-text);
@@ -947,9 +947,9 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .vs-body > * { flex: none; }
 .vs-label { margin: 0 4px 8px; font-size: 13px; line-height: 18px; color: var(--vs-muted); }
 
-/* scelte: segmenti affiancati, o griglia 2x2 quando sono quattro */
+/* scelte: segmenti affiancati di pari larghezza, o larghi in base al testo (is-auto) */
 .vs-choice { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--vs-row); }
-.vs-choice.is-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.vs-choice.is-auto .vs-opt { flex-basis: auto; }
 .vs-opt {
   flex: 1 1 0; min-height: 44px; padding: 0 6px; border-radius: 10px;
   font-size: 15px; line-height: 20px; color: var(--vs-muted); text-align: center;

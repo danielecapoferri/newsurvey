@@ -33,20 +33,31 @@ export function initConfigPanel(current) {
     const base = h('button', { type: 'button', class: 'vs-btn', on: { click: () => { Object.assign(pick, BASE); sync(); } } }, 'Torna alla base');
 
     const buttons = [];
-    const groups = OPTIONS.map((o) => {
-      const items = o.values.map((v) => {
-        const b = h('button', { type: 'button', role: 'radio', class: 'vs-opt', on: { click: () => { pick[o.key] = v.value; sync(); } } }, v.label);
-        buttons.push([b, o.key, v.value]);
-        return b;
-      });
-      return h('div', { class: 'vs-group' },
-        h('p', { class: 'vs-label' }, o.label),
-        h('div', { class: o.layout === 'grid' ? 'vs-choice is-grid' : 'vs-choice', role: 'radiogroup', 'aria-label': o.label }, items));
+    const option = (label, isOn, onPick) => {
+      const b = h('button', { type: 'button', role: 'radio', class: 'vs-opt', on: { click: () => { onPick(); sync(); } } }, label);
+      buttons.push([b, isOn]);
+      return b;
+    };
+    const group = (label, items, layout) => h('div', { class: 'vs-group' },
+      h('p', { class: 'vs-label' }, label),
+      h('div', { class: layout === 'auto' ? 'vs-choice is-auto' : 'vs-choice', role: 'radiogroup', 'aria-label': label }, items));
+
+    const groups = OPTIONS.flatMap((o) => {
+      const t = o.toggle;
+      // con il campo No/Sì: "No" torna all'ultima scelta fatta nel gruppo sopra
+      let last = t && pick[o.key] !== t.value ? pick[o.key] : BASE[o.key];
+      const main = group(o.label, o.values.filter((v) => v.label).map((v) =>
+        option(v.label, () => pick[o.key] === v.value, () => { pick[o.key] = last = v.value; })), o.layout);
+      if (!t) return [main];
+      return [main, group(t.label, [
+        option('No', () => pick[o.key] !== t.value, () => { if (pick[o.key] === t.value) pick[o.key] = last; }),
+        option('Sì', () => pick[o.key] === t.value, () => { pick[o.key] = t.value; }),
+      ])];
     });
 
     function sync() {
-      buttons.forEach(([b, key, value]) => {
-        const on = pick[key] === value;
+      buttons.forEach(([b, isOn]) => {
+        const on = isOn();
         b.classList.toggle('is-on', on);
         b.setAttribute('aria-checked', String(on));
       });
