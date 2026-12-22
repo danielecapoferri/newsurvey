@@ -80,7 +80,7 @@ function initConfigPanel(current) {
     const pick = { ...current }; // selezione in corso, applicata solo con "Applica"
 
     const apply = h('button', { type: 'button', class: 'vs-apply', on: { click: () => { location.href = fresh(linkFor(pick)); } } }, 'Applica');
-    const base = h('button', { type: 'button', class: 'vs-btn', on: { click: () => { Object.assign(pick, BASE); sync(); } } }, 'Torna alla base');
+    const base = h('button', { type: 'button', class: 'vs-btn', on: { click: () => { Object.assign(pick, BASE); sync(); } } }, 'Flusso standard');
 
     const buttons = [];
     const option = (label, isOn, onPick) => {
