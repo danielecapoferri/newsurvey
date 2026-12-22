@@ -11,8 +11,8 @@ export const OPTIONS = [
   {
     key: 'ui', label: 'UI',
     values: [
-      { value: 'standard', label: 'Standard' },
-      { value: 'digitato', label: 'Testo digitato' },
+      { value: 'standard', label: 'Minimal' },
+      { value: 'digitato', label: 'Chat' },
       { value: 'immo', label: 'Immo' },
     ],
   },

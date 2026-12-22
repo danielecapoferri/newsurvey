@@ -10,7 +10,7 @@ La configurazione sta nel link; le scelte di base non compaiono. Un valore scono
 
 | Scelta | Parametro | Valori (il primo è la base) |
 |---|---|---|
-| UI | `ui` | `standard` · `digitato` (titolo parola per parola) · `immo` (mascotte e logo esteso) |
+| UI | `ui` | `standard` ("Minimal" nel pannello) · `digitato` ("Chat", titolo parola per parola) · `immo` (mascotte e logo esteso) |
 | Prezzo e mutuo | `progetto` | `separati` (due step) · `insieme` |
 | Cosa ottieni con la stima | `stima` | `no` · `si` (dopo tempo, o dopo fase se tempo non c'è) |
 | Email e dati | `dati` | `anagrafici` · `email-step` · `email-finale` · `modale` (dati ed email nella modale) |
