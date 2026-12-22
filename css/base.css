@@ -61,7 +61,7 @@ p { margin: 0; }
 .screen {
   width: 100%;
   min-width: 0;
-  padding: 24px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  padding: 24px var(--gutter) calc(24px + var(--safe-b, env(safe-area-inset-bottom)));
   display: flex;
   flex-direction: column;
   background: var(--bg-main);

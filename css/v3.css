@@ -40,7 +40,7 @@ html.fm-lock, html.fm-lock body { overflow: hidden; }
 .fm-close img { width: 24px; height: 24px; }
 .fm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 24px var(--gutter) 32px; }
 .fm-foot {
-  flex: none; padding: 12px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  flex: none; padding: 12px var(--gutter) calc(24px + var(--safe-b, env(safe-area-inset-bottom)));
   border-top: 1px solid var(--border-main); background: var(--bg-main);
 }
 .btn.fm-cta { height: 44px; padding: 9px 16px; border-radius: 5px; }

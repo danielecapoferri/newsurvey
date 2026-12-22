@@ -9,7 +9,7 @@ import re
 import json
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css', 'css/v3.css', 'css/header.css', 'css/immo.css', 'css/config-panel.css']
+CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css', 'css/v3.css', 'css/header.css', 'css/immo.css', 'css/config-panel.css', 'css/phone-frame.css']
 PAGES = ['index.html']  # un link solo: https://danielecapoferri.github.io/newsurvey/
 # Siti pubblicati da repo separate: cartella -> riceve una copia di dist/ e il suo index.html viene aggiornato
 SITES = []

@@ -1,7 +1,6 @@
 // PANNELLO DI CONFIGURAZIONE (strumento interno, non fa parte del survey)
 // Long press di ~0,6 s in qualsiasi punto di qualsiasi schermata → bottom sheet scura con le scelte di js/core/config.js.
 // "Applica" ricarica la pagina con la nuova configurazione nell'indirizzo e il survey riparte da zero.
-// "Copia link" copia l'indirizzo della combinazione selezionata, anche se non è ancora applicata.
 // Il parametro `t` cambia a ogni apertura, così il telefono scarica sempre la pagina appena pubblicata.
 // Nei campi di testo il long press resta quello del telefono (cursore, incolla): lì il pannello non si apre.
 
@@ -34,18 +33,6 @@ const linkFor = (cfg) => {
   return location.origin + location.pathname + (q ? `?${q}` : '');
 };
 
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* http o permesso negato: metodo classico */ }
-  const ta = h('textarea', { style: { position: 'fixed', top: '0', opacity: '0' } });
-  ta.value = text;
-  document.body.appendChild(ta);
-  ta.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch { /* niente */ }
-  ta.remove();
-  return ok;
-}
-
 const CHEVRON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export function initConfigPanel(current) {
@@ -57,11 +44,6 @@ export function initConfigPanel(current) {
     const pick = { ...current }; // selezione in corso, applicata solo con "Applica"
 
     const apply = h('button', { type: 'button', class: 'vs-apply', on: { click: () => { location.href = fresh(linkFor(pick)); } } }, 'Applica');
-    const copy = h('button', { type: 'button', class: 'vs-btn', on: { click: async () => {
-      const ok = await copyText(linkFor(pick));
-      copy.textContent = ok ? 'Link copiato' : 'Copia non riuscita';
-      setTimeout(() => { copy.textContent = 'Copia link'; }, 1600);
-    } } }, 'Copia link');
     const base = h('button', { type: 'button', class: 'vs-btn', on: { click: () => { Object.assign(pick, BASE); sync(); } } }, 'Torna alla base');
 
     const buttons = [];
@@ -99,7 +81,7 @@ export function initConfigPanel(current) {
     const panel = h('div', { class: 'vs-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Componi il survey' },
       grip,
       h('div', { class: 'vs-body' }, groups, oldToggle, oldList),
-      h('div', { class: 'vs-foot' }, h('div', { class: 'vs-pair' }, base, copy), apply));
+      h('div', { class: 'vs-foot' }, base, apply));
     sync();
 
     const scrim = h('div', { class: 'vs-scrim', on: { click: close } });
