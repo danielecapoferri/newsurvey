@@ -2039,6 +2039,162 @@ __exp.default = function buildFlow(cfg) {
 
 __exp.FASI = FASI;
 };
+__defs["js/phone-chrome.js"] = (__exp) => {
+// CHROME PER iOS SIMULATO: barra dell'indirizzo in basso e barra dei pulsanti, tema chiaro. Solo dentro la cornice.
+// Aspetto e misure: screen di Daniele del 2026-12-22. Regole di scorrimento: codice di Chrome per iOS (Chromium, cartella fullscreen).
+//
+// Riutilizzabile in altri progetti: non sa nulla del survey. Servono questo file, css/phone-chrome.css e h() di js/core/dom.js.
+//   const chrome = createChrome({ domain: 'esempio.it', onInset: (px) => {...} });
+//   schermo.append(iframe, chrome.el);   a ogni caricamento dell'iframe: chrome.attach(iframe.contentWindow)
+//   onInset riceve quanti px in basso occupa Chrome: l'iframe (stessa origine) deve finire lì sopra.
+// Funzionano indietro, avanti, il tocco sul dominio e lo scorrimento. Gli altri pulsanti rispondono solo al tocco.
+
+const { h } = __req("js/core/dom.js");
+const CHROME_OPEN = 130;  // indirizzo 62 + pulsanti 68
+const CHROME_SMALL = 54;  // solo il dominio
+const CHROME_TIP = 30;    // dominio sopra la tastiera
+const TIME = 350;                // durata di apertura e chiusura, come in css
+
+// valori di Chrome
+const DISTANCE = 140, LEAVE_AT = 0.75, RETURN_AT = 0.25, MIN_RESISTANCE = 0.35;
+const IDLE = 180; // ms senza eventi: il gesto è finito
+
+const svg = (d, s = 24, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  share: svg('<path d="M8.5 9H6.3A2.3 2.3 0 0 0 4 11.3v7.9a2.3 2.3 0 0 0 2.3 2.3h11.4a2.3 2.3 0 0 0 2.3-2.3v-7.9A2.3 2.3 0 0 0 17.7 9h-2.2M12 15V2.5M8.5 5.8 12 2.3l3.5 3.5"/>', 27, 1.7),
+  menu: '<svg width="24" height="6" viewBox="0 0 24 6" fill="currentColor"><circle cx="3.3" cy="3" r="2.2"/><circle cx="12" cy="3" r="2.2"/><circle cx="20.7" cy="3" r="2.2"/></svg>',
+  back: svg('<path d="M22 12H2.5M10.5 3.7 2.2 12l8.3 8.3"/>', 23, 2.3),
+  forward: svg('<path d="M2 12h19.5M13.5 3.7l8.3 8.3-8.3 8.3"/>', 23, 2.3),
+  plus: svg('<path d="M12 3v18M3 12h18"/>', 20, 2.7),
+  tabs: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4.8" fill="none" stroke="currentColor" stroke-width="2.2"/><text x="12" y="16" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">1</text></svg>',
+  lens: '<svg width="28" height="26" viewBox="0 0 28 26"><path d="M13.5 3.3a8.3 8.3 0 1 0 6.3 9.4M17 17.2l6.3 6.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M20.5 1c.5 3.6 1.8 4.9 5.5 5.5-3.7.6-5 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.5Z" fill="currentColor"/></svg>',
+};
+
+function createChrome({ domain, onInset = () => {} }) {
+  const btn = (name, label, onTap) => h('button', { type: 'button', class: `cr-btn is-${name}`, tabindex: '-1', 'aria-label': label, html: ICON[name], on: { click: () => onTap?.() } });
+  const back = btn('back', 'Indietro', () => go(-1));
+  const forward = btn('forward', 'Avanti', () => go(1));
+  const bar = h('div', { class: 'cr-address' },
+    btn('share', 'Condividi'),
+    h('div', { class: 'cr-pill' }, h('span', { class: 'cr-domain' }, domain)),
+    btn('menu', 'Menu'));
+  const el = h('div', { class: 'cr', on: { click: () => { if (settled === 0 && !keyboard) settle(1); } } },
+    h('div', { class: 'cr-tools' }, back, forward, btn('plus', 'Nuova scheda'), btn('tabs', 'Schede'), btn('lens', 'Cerca')),
+    bar);
+
+  let win = null, page = null;
+  let settled = 1, p = 1;     // 1 = barre aperte, 0 = solo il dominio
+  let keyboard = false, endTimer = null;
+
+  // ---------- indietro e avanti: la cronologia è quella vera della pagina ----------
+  const nav = () => win?.navigation;
+  function go(n) {
+    if ((n < 0 ? back : forward).disabled || !win) return;
+    win.history.go(n);
+  }
+  function refreshNav() {
+    const n = nav();
+    // senza Navigation API (browser vecchi) non si può sapere: i pulsanti restano attivi
+    back.disabled = n ? !n.canGoBack : false;
+    forward.disabled = n ? !n.canGoForward : false;
+  }
+
+  // ---------- apertura e chiusura ----------
+  function paint(value, animated) {
+    p = value;
+    el.classList.toggle('is-moving', !!animated);
+    el.style.setProperty('--p', keyboard ? 0 : p);
+    el.classList.toggle('is-small', !keyboard && p === 0);
+    clearTimeout(endTimer);
+    // la pagina si allunga subito e si accorcia solo a barre riaperte: così non resta mai un buco
+    if (p < 1) onInset(CHROME_SMALL);
+    else if (animated) endTimer = setTimeout(() => onInset(CHROME_OPEN), TIME);
+    else onInset(CHROME_OPEN);
+  }
+  function settle(to, then) {
+    settled = to;
+    paint(to, true);
+    if (then) setTimeout(then, TIME + 30);
+  }
+
+  // ---------- scorrimento ----------
+  function attach(w) {
+    win = w; page = w.document;
+    settled = 1; keyboard = false;
+    el.classList.remove('is-keyboard');
+    paint(1, false);
+    refreshNav();
+    nav()?.addEventListener('currententrychange', refreshNav);
+    w.addEventListener('popstate', refreshNav);
+
+    const root = page.scrollingElement;
+    let lastY = w.scrollY, lastUser = 0, startedAtBottom = false, idle = null, busy = 0;
+    // con una pagina corta le barre non si chiudono mai
+    const fits = () => root.scrollHeight <= w.innerHeight + (p === 1 ? CHROME_OPEN - CHROME_SMALL : 0) + 1;
+    const atBottom = () => w.scrollY + w.innerHeight >= root.scrollHeight - 1;
+    const isUser = () => performance.now() - lastUser < IDLE;
+
+    const gesture = () => {
+      if (!isUser()) startedAtBottom = settled === 0 && atBottom();
+      lastUser = performance.now();
+      clearTimeout(idle);
+      idle = setTimeout(release, IDLE);
+    };
+    function release() {
+      if (keyboard || win !== w) return;
+      if (startedAtBottom && atBottom() && settled === 0) {
+        settle(1, () => { if (win === w) w.scrollTo(0, root.scrollHeight); });
+      } else if (p !== settled) settle(settled);
+      startedAtBottom = false;
+    }
+    ['wheel', 'touchmove'].forEach((t) => w.addEventListener(t, gesture, { passive: true }));
+
+    w.addEventListener('scroll', () => {
+      const y = Math.max(0, w.scrollY), delta = y - lastY;
+      lastY = y;
+      if (keyboard || !delta || performance.now() < busy) return;
+      if (settled === 1 && p === 1 && fits()) return;
+      if (!isUser()) return; // spostamenti fatti dalla pagina
+      gesture();
+      if (y === 0 && settled === 0 && delta < 0) { settle(1); busy = performance.now() + TIME; return; }
+      // un quarto della corsa segue il dito con una resistenza crescente, poi scatta
+      let amount = delta;
+      const away = settled === 1 ? delta > 0 : delta < 0;
+      if (away) {
+        const left = settled === 1 ? (p - LEAVE_AT) / (1 - LEAVE_AT) : (RETURN_AT - p) / RETURN_AT;
+        amount *= MIN_RESISTANCE + (1 - MIN_RESISTANCE) * Math.min(1, Math.max(0, left));
+      }
+      const next = p - amount / DISTANCE;
+      const v = settled === 1 ? Math.min(1, Math.max(LEAVE_AT, next)) : Math.max(0, Math.min(RETURN_AT, next));
+      if (settled === 1 && v <= LEAVE_AT) { settle(0); busy = performance.now() + TIME; }
+      else if (settled === 0 && v >= RETURN_AT) { settle(1); busy = performance.now() + TIME; }
+      else if (v !== p) paint(v, false);
+    }, { passive: true });
+
+    // schermata nuova o contenuto accorciato: se ora ci sta tutto, le barre tornano
+    new w.ResizeObserver(() => { if (settled === 0 && !keyboard && fits()) settle(1); }).observe(page.body);
+  }
+
+  /** Con la tastiera aperta resta solo il dominio, appoggiato sopra (height = altezza della tastiera, 0 = chiusa) */
+  function setKeyboard(height) {
+    if (!!height === keyboard) return;
+    keyboard = !!height;
+    el.style.setProperty('--kb', `${height}px`);
+    el.classList.toggle('is-keyboard', keyboard);
+    p = settled;
+    el.classList.add('is-moving');
+    el.style.setProperty('--p', keyboard ? 0 : p);
+    el.classList.toggle('is-small', !keyboard && p === 0);
+  }
+
+  return { el, attach, setKeyboard, expand: () => { if (settled === 0 && !keyboard) settle(1); }, inset: () => (p < 1 ? CHROME_SMALL : CHROME_OPEN) };
+}
+
+__exp.CHROME_OPEN = CHROME_OPEN;
+__exp.CHROME_SMALL = CHROME_SMALL;
+__exp.CHROME_TIP = CHROME_TIP;
+__exp.createChrome = createChrome;
+};
 __defs["js/phone-frame.js"] = (__exp) => {
 // CORNICE TELEFONO: da tablet in su (768 px) il survey si vede dentro un iPhone 15, con a fianco il QR per aprirlo dal telefono.
 // Il survey sta in un iframe (una pagina dentro la pagina) da 393 px: così misure, modali e pannello si comportano come sul telefono.
@@ -2046,11 +2202,13 @@ __defs["js/phone-frame.js"] = (__exp) => {
 
 const { h } = __req("js/core/dom.js");
 const { qrSvg } = __req("js/core/qr.js");
-const { createKeyboard } = __req("js/phone-keyboard.js");
+const { createKeyboard, KB_H } = __req("js/phone-keyboard.js");
+const { createChrome, CHROME_TIP } = __req("js/phone-chrome.js");
 const wide = window.matchMedia('(min-width: 768px)');
 const isTop = window.self === window.top;
 const BODY_H = 890; // altezza del telefono con la scocca
 const MARGIN = 24;
+const DOMAIN = 'immobiliare.it'; // indirizzo mostrato nella barra di Chrome
 
 /** Un telefono in orizzontale può superare i 768 px di larghezza: lì niente cornice */
 const needsFrame = () => isTop && wide.matches && Math.min(screen.width, screen.height) >= 600;
@@ -2079,24 +2237,19 @@ function showPhone(mount) {
   document.documentElement.classList.add('has-phone');
   const frame = h('iframe', { class: 'ph-view', title: 'Survey mutuo' });
   const qr = h('div', { class: 'ph-qr' });
-  const keyboard = createKeyboard();
-  const status = h('div', { class: 'ph-status', 'aria-hidden': 'true', html: STATUS });
+  // il telefono mostra il survey dentro Chrome per iOS: la pagina finisce dove iniziano le sue barre
+  const chrome = createChrome({ domain: DOMAIN, onInset: (px) => frame.style.setProperty('--below', `${px}px`) });
+  const keyboard = createKeyboard({ covered: () => KB_H + CHROME_TIP - chrome.inset(), onToggle: chrome.setKeyboard });
+  const status = h('div', { class: 'ph-status', 'aria-hidden': 'true', html: STATUS, on: { click: () => { frame.contentWindow.scrollTo({ top: 0, behavior: 'smooth' }); chrome.expand(); } } }); // tocco sull'orologio: torna in cima
   const phone = h('div', { class: 'ph-body' },
     ['mute', 'up', 'down', 'power'].map((b) => h('i', { class: `ph-key is-${b}` })),
     h('div', { class: 'ph-screen' },
       status,
       frame,
+      chrome.el,
       keyboard.el,
       h('i', { class: 'ph-island' }),
       h('i', { class: 'ph-home' })));
-
-  // la fascia dell'orologio segue la schermata: si scurisce con i pannelli aperti, prende il grigio della modale
-  const tint = (d) => {
-    const on = (q) => !!d.querySelector(`${q}.is-open`);
-    status.classList.toggle('is-modal', on('.fm'));
-    status.classList.toggle('is-sheet', on('.sheet-overlay'));
-    status.classList.toggle('is-panel', on('.vs-root'));
-  };
 
   const drawQr = (u) => { qr.innerHTML = qrSvg(u.toString()); };
   drawQr(cleanUrl(location.href));
@@ -2111,9 +2264,9 @@ function showPhone(mount) {
       // vale anche per le versioni precedenti, che non conoscono la cornice: sul telefono la barra di scorrimento non c'è
       const d = frame.contentDocument;
       d.head.appendChild(d.createElement('style')).textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}';
-      tint(d);
+      chrome.attach(frame.contentWindow);
       keyboard.attach(d);
-      new MutationObserver(() => { tint(d); keyboard.refresh(); }).observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(keyboard.refresh).observe(d.body, { subtree: true, childList: true });
     } catch { /* pagina di un altro sito: il QR resta l'ultimo valido */ }
   });
 
@@ -2163,7 +2316,8 @@ const ICON = {
   mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', 28),
 };
 
-function createKeyboard() {
+// covered: quanti px in basso della pagina finiscono sotto la tastiera · onToggle: altezza della tastiera quando sale, 0 quando scende
+function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
   const keys = h('div', { class: 'kb-keys' });
   const prevKey = h('span', { class: 'kb-nav', dataset: { act: 'prev' }, html: ICON.up });
   const nextKey = h('span', { class: 'kb-nav', dataset: { act: 'next' }, html: ICON.down });
@@ -2229,6 +2383,7 @@ function createKeyboard() {
     prevKey.classList.toggle('is-off', i <= 0);
     nextKey.classList.toggle('is-off', i < 0 || i === all.length - 1);
     el.classList.add('is-open');
+    onToggle(KB_H);
     afterPointer(reveal);
     clearTimeout(recheck);
     recheck = setTimeout(() => afterPointer(reveal), 420); // un errore comparso sopra può averlo spinto più giù
@@ -2237,13 +2392,13 @@ function createKeyboard() {
   // lascia visibile il campo sopra la tastiera
   function reveal() {
     if (!field || !field.isConnected) return;
-    const view = doc.defaultView, visible = view.innerHeight - KB_H;
+    const view = doc.defaultView, hidden = covered(), visible = view.innerHeight - hidden;
     const modal = field.closest('.fm-body');
     const scroller = modal || doc.scrollingElement;
     const box = (field.closest('.tf-box') || field).getBoundingClientRect();
     const top = modal ? modal.getBoundingClientRect().top : 0;
     clearTimeout(spaceTimer);
-    addSpace(modal || doc.body, modal ? Math.max(0, modal.getBoundingClientRect().bottom - visible) + 32 : KB_H);
+    addSpace(modal || doc.body, modal ? Math.max(0, modal.getBoundingClientRect().bottom - visible) + 32 : hidden);
     const list = field.getAttribute('role') === 'combobox' ? LIST_H : 0;
     if (list && box.bottom + list > visible) { scroller.scrollBy({ top: box.bottom + list - visible, behavior: 'smooth' }); return; }
     if (box.top >= top + 8 && box.bottom + 16 <= visible) return;
@@ -2265,6 +2420,7 @@ function createKeyboard() {
     clearTimeout(recheck);
     field = null;
     el.classList.remove('is-open');
+    onToggle(0);
     if (!spaced) return;
     // la pagina torna al suo fondo in modo morbido, poi si toglie lo spazio aggiunto
     const target = spaced, scroller = target === doc.body ? doc.scrollingElement : target;
@@ -2366,6 +2522,7 @@ function createKeyboard() {
   return { el, attach, refresh: muteSystemKeyboard };
 }
 
+__exp.KB_H = KB_H;
 __exp.createKeyboard = createKeyboard;
 };
 __defs["js/steps/aggiungi.js"] = (__exp) => {

@@ -28,6 +28,12 @@ Figma (file Survey Web): base 15836:289614, modifiche 15836:295481, Immo 15836:2
 Da 768 px il survey si vede dentro un iPhone 15 (393 x 852) centrato nello schermo, con a destra il QR per aprirlo dal telefono. Indirizzo e QR seguono la configurazione aperta. Sotto i 768 px, e sui telefoni in orizzontale, niente cornice.
 File: `js/phone-frame.js`, `css/phone-frame.css`, `js/core/qr.js` (QR generato nella pagina, senza servizi esterni).
 
+Nella cornice il survey è mostrato dentro **Chrome per iOS** (tema chiaro, indirizzo in basso):
+- Indietro e avanti usano la cronologia vera della pagina e si spengono quando non c'è dove andare. Gli altri pulsanti sono solo grafica.
+- Scorrendo le barre si riducono al dominio, con le regole del codice di Chrome: resistenza e poi scatto, risalita per riaprire, tocco sul dominio, mai sulle pagine corte. Con la tastiera aperta il dominio sale sopra di lei.
+- Il dominio mostrato è `DOMAIN` in `js/phone-frame.js`.
+- Per riusarlo in un altro progetto: `js/phone-chrome.js`, `css/phone-chrome.css` e la funzione `h()` di `js/core/dom.js`. Istruzioni in cima al file js. La pagina nell'iframe deve stare sullo stesso sito della cornice.
+
 Quando si scrive sale una tastiera iOS simulata (lettere, email o tastierino secondo il campo): si usa cliccando i tasti o con la tastiera del computer. Ha l'aspetto dell'ultima iOS (Liquid Glass), con misure e colori dalle immagini ufficiali Apple. File: `js/phone-keyboard.js`, `css/phone-keyboard.css`.
 
 Invio (tasto del computer o tasto blu della tastiera simulata) vale come un tocco sulla CTA della schermata o della modale; se la CTA è spenta il cursore resta nel campo. Sul telefono vero Invio chiude la tastiera. File: `js/core/enter.js`.

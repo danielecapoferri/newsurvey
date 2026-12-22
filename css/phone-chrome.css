@@ -1,0 +1,53 @@
+/* CHROME PER iOS SIMULATO, solo dentro la cornice telefono (tema chiaro, indirizzo in basso).
+   Tutto dipende da --p: 1 = barre aperte, 0 = resta solo il dominio. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+.cr {
+  --p: 1; --fade: max(0, var(--p) * 2 - 1);
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(54px + 76px * var(--p)); overflow: hidden;
+  background: #fff; color: #1f2123; user-select: none; -webkit-user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+.cr.is-moving { transition: --p .35s cubic-bezier(.22, .8, .3, 1), transform .38s cubic-bezier(.32, .72, 0, 1); }
+.cr.is-small { cursor: pointer; }
+
+/* sopra la tastiera: il resto della barra le resta dietro, bianco */
+.cr.is-keyboard { overflow: visible; transform: translateY(calc(24px - var(--kb))); box-shadow: 0 -.5px 0 #d5d7da, 0 90px 0 #fff; }
+
+.cr-btn {
+  position: absolute; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation;
+  display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%);
+}
+.cr-btn svg { display: block; transition: opacity .2s ease; }
+.cr-btn:active:not(:disabled) svg { opacity: .35; transition: none; }
+
+.cr-address {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(54px + 8px * var(--p));
+  background: #fff; border-radius: 0 0 calc(22px * var(--p)) calc(22px * var(--p));
+}
+.cr-address .cr-btn { top: 31px; width: 48px; height: 48px; color: #82868a; opacity: var(--fade); }
+.cr-btn.is-share { left: 29px; }
+.cr-btn.is-share svg { margin-top: -3px; }
+.cr-btn.is-menu { left: 364px; }
+.cr-pill {
+  position: absolute; left: 57px; right: 57px; top: calc(8px * var(--p)); height: calc(30px + 16px * var(--p));
+  display: flex; align-items: center; justify-content: center; border-radius: 23px;
+  background: rgba(232, 234, 237, var(--p));
+}
+.cr-domain { font-size: 17px; line-height: 22px; color: #000; transform: scale(calc(.75 + .25 * var(--p))); }
+
+.cr-tools {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 90px;
+  background: linear-gradient(#dcdddf 22px, #cdcfd2 32px, #c8c9cd 60px); opacity: var(--p);
+}
+.cr-tools .cr-btn { top: 44px; width: 60px; height: 48px; }
+.cr-btn.is-back { left: 44px; }
+.cr-btn.is-forward { left: 120px; }
+.cr-btn.is-plus { left: 196px; }
+.cr-btn.is-tabs { left: 272px; }
+.cr-btn.is-lens { left: 350px; }
+.cr-tools .cr-btn:disabled { color: #9d9ea2; cursor: default; }
+.cr-btn.is-plus::before { content: ""; position: absolute; width: 36px; height: 36px; border-radius: 50%; background: #babcbf; }
+.cr-btn.is-plus svg { position: relative; }
+.cr-btn text { font-family: inherit; }
+.cr.is-small .cr-btn, .cr.is-keyboard .cr-btn { pointer-events: none; }

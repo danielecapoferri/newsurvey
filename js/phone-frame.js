@@ -4,12 +4,14 @@
 
 import { h } from './core/dom.js';
 import { qrSvg } from './core/qr.js';
-import { createKeyboard } from './phone-keyboard.js';
+import { createKeyboard, KB_H } from './phone-keyboard.js';
+import { createChrome, CHROME_TIP } from './phone-chrome.js';
 
 const wide = window.matchMedia('(min-width: 768px)');
 const isTop = window.self === window.top;
 const BODY_H = 890; // altezza del telefono con la scocca
 const MARGIN = 24;
+const DOMAIN = 'immobiliare.it'; // indirizzo mostrato nella barra di Chrome
 
 /** Un telefono in orizzontale può superare i 768 px di larghezza: lì niente cornice */
 export const needsFrame = () => isTop && wide.matches && Math.min(screen.width, screen.height) >= 600;
@@ -38,24 +40,19 @@ export function showPhone(mount) {
   document.documentElement.classList.add('has-phone');
   const frame = h('iframe', { class: 'ph-view', title: 'Survey mutuo' });
   const qr = h('div', { class: 'ph-qr' });
-  const keyboard = createKeyboard();
-  const status = h('div', { class: 'ph-status', 'aria-hidden': 'true', html: STATUS });
+  // il telefono mostra il survey dentro Chrome per iOS: la pagina finisce dove iniziano le sue barre
+  const chrome = createChrome({ domain: DOMAIN, onInset: (px) => frame.style.setProperty('--below', `${px}px`) });
+  const keyboard = createKeyboard({ covered: () => KB_H + CHROME_TIP - chrome.inset(), onToggle: chrome.setKeyboard });
+  const status = h('div', { class: 'ph-status', 'aria-hidden': 'true', html: STATUS, on: { click: () => { frame.contentWindow.scrollTo({ top: 0, behavior: 'smooth' }); chrome.expand(); } } }); // tocco sull'orologio: torna in cima
   const phone = h('div', { class: 'ph-body' },
     ['mute', 'up', 'down', 'power'].map((b) => h('i', { class: `ph-key is-${b}` })),
     h('div', { class: 'ph-screen' },
       status,
       frame,
+      chrome.el,
       keyboard.el,
       h('i', { class: 'ph-island' }),
       h('i', { class: 'ph-home' })));
-
-  // la fascia dell'orologio segue la schermata: si scurisce con i pannelli aperti, prende il grigio della modale
-  const tint = (d) => {
-    const on = (q) => !!d.querySelector(`${q}.is-open`);
-    status.classList.toggle('is-modal', on('.fm'));
-    status.classList.toggle('is-sheet', on('.sheet-overlay'));
-    status.classList.toggle('is-panel', on('.vs-root'));
-  };
 
   const drawQr = (u) => { qr.innerHTML = qrSvg(u.toString()); };
   drawQr(cleanUrl(location.href));
@@ -70,9 +67,9 @@ export function showPhone(mount) {
       // vale anche per le versioni precedenti, che non conoscono la cornice: sul telefono la barra di scorrimento non c'è
       const d = frame.contentDocument;
       d.head.appendChild(d.createElement('style')).textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}';
-      tint(d);
+      chrome.attach(frame.contentWindow);
       keyboard.attach(d);
-      new MutationObserver(() => { tint(d); keyboard.refresh(); }).observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(keyboard.refresh).observe(d.body, { subtree: true, childList: true });
     } catch { /* pagina di un altro sito: il QR resta l'ultimo valido */ }
   });
 

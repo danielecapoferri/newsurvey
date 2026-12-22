@@ -1029,15 +1029,9 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
   flex: none; height: 59px; padding: 0 30px 0 52px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: space-between; color: #000; user-select: none;
 }
-/* velo sopra la fascia: stessi colori e tempi dei veli nella pagina */
-.ph-status { position: relative; background: #fff; transition: background-color .3s ease; }
-.ph-status::after { content: ""; position: absolute; inset: 0; background: rgba(36, 41, 47, 0); transition: background-color .28s ease; }
-.ph-status.is-modal { background: #f7f9fa; }
-.ph-status.is-sheet::after { background: rgba(36, 41, 47, .4); }
-.ph-status.is-panel::after { background: rgba(12, 11, 10, .55); }
 .ph-time { font: 600 17px/22px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
 .ph-icons { display: flex; align-items: center; gap: 7px; }
-.ph-view { flex: 1; width: 393px; min-height: 0; border: 0; display: block; }
+.ph-view { flex: none; width: 393px; height: calc(793px - var(--below, 130px)); border: 0; display: block; }
 .ph-island { position: absolute; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; border-radius: 19px; background: #000; }
 .ph-home { position: absolute; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -69.5px; border-radius: 3px; mix-blend-mode: difference; background: #fff; pointer-events: none; }
 
@@ -1051,8 +1045,8 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .ph-qr svg { display: block; width: 128px; height: 128px; }
 .ph-aside p { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: var(--content-main-medium); }
 
-/* dentro la cornice: spazio per la barretta in basso, come sul telefono vero */
-.in-phone { --safe-b: 34px; scrollbar-width: none; }
+/* dentro la cornice: in basso ci sono le barre di Chrome, quindi nessuno spazio extra per la barretta */
+.in-phone { --safe-b: 0px; scrollbar-width: none; }
 .in-phone ::-webkit-scrollbar, .in-phone::-webkit-scrollbar { display: none; }
 
 /* css/phone-keyboard.css */
@@ -1117,3 +1111,58 @@ input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; -web
 .is-pad .kb-k.is-flat { background: none; }
 .is-pad .kb-k.is-flat.is-down { opacity: .4; }
 .is-pad .kb-k.is-sym { font-size: 21px; letter-spacing: 1px; }
+
+/* css/phone-chrome.css */
+/* CHROME PER iOS SIMULATO, solo dentro la cornice telefono (tema chiaro, indirizzo in basso).
+   Tutto dipende da --p: 1 = barre aperte, 0 = resta solo il dominio. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+.cr {
+  --p: 1; --fade: max(0, var(--p) * 2 - 1);
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(54px + 76px * var(--p)); overflow: hidden;
+  background: #fff; color: #1f2123; user-select: none; -webkit-user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+.cr.is-moving { transition: --p .35s cubic-bezier(.22, .8, .3, 1), transform .38s cubic-bezier(.32, .72, 0, 1); }
+.cr.is-small { cursor: pointer; }
+
+/* sopra la tastiera: il resto della barra le resta dietro, bianco */
+.cr.is-keyboard { overflow: visible; transform: translateY(calc(24px - var(--kb))); box-shadow: 0 -.5px 0 #d5d7da, 0 90px 0 #fff; }
+
+.cr-btn {
+  position: absolute; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation;
+  display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%);
+}
+.cr-btn svg { display: block; transition: opacity .2s ease; }
+.cr-btn:active:not(:disabled) svg { opacity: .35; transition: none; }
+
+.cr-address {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(54px + 8px * var(--p));
+  background: #fff; border-radius: 0 0 calc(22px * var(--p)) calc(22px * var(--p));
+}
+.cr-address .cr-btn { top: 31px; width: 48px; height: 48px; color: #82868a; opacity: var(--fade); }
+.cr-btn.is-share { left: 29px; }
+.cr-btn.is-share svg { margin-top: -3px; }
+.cr-btn.is-menu { left: 364px; }
+.cr-pill {
+  position: absolute; left: 57px; right: 57px; top: calc(8px * var(--p)); height: calc(30px + 16px * var(--p));
+  display: flex; align-items: center; justify-content: center; border-radius: 23px;
+  background: rgba(232, 234, 237, var(--p));
+}
+.cr-domain { font-size: 17px; line-height: 22px; color: #000; transform: scale(calc(.75 + .25 * var(--p))); }
+
+.cr-tools {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 90px;
+  background: linear-gradient(#dcdddf 22px, #cdcfd2 32px, #c8c9cd 60px); opacity: var(--p);
+}
+.cr-tools .cr-btn { top: 44px; width: 60px; height: 48px; }
+.cr-btn.is-back { left: 44px; }
+.cr-btn.is-forward { left: 120px; }
+.cr-btn.is-plus { left: 196px; }
+.cr-btn.is-tabs { left: 272px; }
+.cr-btn.is-lens { left: 350px; }
+.cr-tools .cr-btn:disabled { color: #9d9ea2; cursor: default; }
+.cr-btn.is-plus::before { content: ""; position: absolute; width: 36px; height: 36px; border-radius: 50%; background: #babcbf; }
+.cr-btn.is-plus svg { position: relative; }
+.cr-btn text { font-family: inherit; }
+.cr.is-small .cr-btn, .cr.is-keyboard .cr-btn { pointer-events: none; }

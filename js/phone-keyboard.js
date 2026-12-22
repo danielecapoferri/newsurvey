@@ -4,7 +4,7 @@
 
 import { h } from './core/dom.js';
 
-const KB_H = 360; // capsula con frecce e spunta + tasti, su uno schermo da 852
+export const KB_H = 360; // capsula con frecce e spunta + tasti, su uno schermo da 852
 const LIST_H = 196; // elenco dei comuni sotto il campo: deve restare visibile anche lui
 const LETTERS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const SYMBOLS = ['1234567890', '-/:;()€&@"', ".,?!'"];
@@ -25,7 +25,8 @@ const ICON = {
   mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', 28),
 };
 
-export function createKeyboard() {
+// covered: quanti px in basso della pagina finiscono sotto la tastiera · onToggle: altezza della tastiera quando sale, 0 quando scende
+export function createKeyboard({ covered = () => KB_H, onToggle = () => {} } = {}) {
   const keys = h('div', { class: 'kb-keys' });
   const prevKey = h('span', { class: 'kb-nav', dataset: { act: 'prev' }, html: ICON.up });
   const nextKey = h('span', { class: 'kb-nav', dataset: { act: 'next' }, html: ICON.down });
@@ -91,6 +92,7 @@ export function createKeyboard() {
     prevKey.classList.toggle('is-off', i <= 0);
     nextKey.classList.toggle('is-off', i < 0 || i === all.length - 1);
     el.classList.add('is-open');
+    onToggle(KB_H);
     afterPointer(reveal);
     clearTimeout(recheck);
     recheck = setTimeout(() => afterPointer(reveal), 420); // un errore comparso sopra può averlo spinto più giù
@@ -99,13 +101,13 @@ export function createKeyboard() {
   // lascia visibile il campo sopra la tastiera
   function reveal() {
     if (!field || !field.isConnected) return;
-    const view = doc.defaultView, visible = view.innerHeight - KB_H;
+    const view = doc.defaultView, hidden = covered(), visible = view.innerHeight - hidden;
     const modal = field.closest('.fm-body');
     const scroller = modal || doc.scrollingElement;
     const box = (field.closest('.tf-box') || field).getBoundingClientRect();
     const top = modal ? modal.getBoundingClientRect().top : 0;
     clearTimeout(spaceTimer);
-    addSpace(modal || doc.body, modal ? Math.max(0, modal.getBoundingClientRect().bottom - visible) + 32 : KB_H);
+    addSpace(modal || doc.body, modal ? Math.max(0, modal.getBoundingClientRect().bottom - visible) + 32 : hidden);
     const list = field.getAttribute('role') === 'combobox' ? LIST_H : 0;
     if (list && box.bottom + list > visible) { scroller.scrollBy({ top: box.bottom + list - visible, behavior: 'smooth' }); return; }
     if (box.top >= top + 8 && box.bottom + 16 <= visible) return;
@@ -127,6 +129,7 @@ export function createKeyboard() {
     clearTimeout(recheck);
     field = null;
     el.classList.remove('is-open');
+    onToggle(0);
     if (!spaced) return;
     // la pagina torna al suo fondo in modo morbido, poi si toglie lo spazio aggiunto
     const target = spaced, scroller = target === doc.body ? doc.scrollingElement : target;
