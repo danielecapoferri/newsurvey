@@ -49,6 +49,7 @@ Finalità (senza occhiello) → Prezzo casa → Importo mutuo → Comune (box ci
 - Step nuovi: `js/steps/prezzo.js`, `js/steps/importo.js` (regole e messaggi in `js/steps/progetto.js`)
 - Header con logo che scorre con la pagina: `css/header.css` + `headerLogo` in `js/core/router.js`
 - Animazioni come la v1.1 (`titleEffect: 'block'`)
+- Animazioni di Immo: stesso movimento di Minimal, ma la mascotte resta ferma e la schermata non scorre di lato (`playIntroV2` in `js/core/motion.js`, uscita in `css/immo.css`)
 
 ## In locale
 ```bash

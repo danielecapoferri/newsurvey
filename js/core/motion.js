@@ -49,7 +49,7 @@ export function playIntro(root, { first, delay = 0, titleEffect = 'words', dir =
   const title = root.querySelector('[data-title]');
   const items = [...root.querySelectorAll('[data-reveal]')];
 
-  if (titleEffect === 'v2') return playIntroV2(root, { dir, navigated });
+  if (titleEffect === 'v2') return playIntroV2(root, { first, dir, navigated });
   if (!first) return 0;
 
   let t = delay;
@@ -72,36 +72,55 @@ export function playIntro(root, { first, delay = 0, titleEffect = 'words', dir =
   return start + items.length * TIMING.itemStagger + 640;
 }
 
-// ---------- v2: ingresso a cascata nella direzione di navigazione ----------
-// La schermata non scorre tutta: il cerchio con la mascotte resta fermo e cambia in dissolvenza,
-// testi e campi arrivano dal lato da cui si va (da destra avanti, da sinistra indietro).
+// ---------- Immo: il movimento di Minimal, con la mascotte ferma ----------
+// La schermata non scorre: il cerchio con la mascotte resta al suo posto e cambia in dissolvenza.
+// Prima visita: accanto a lei compaiono occhiello e titolo, poi campi e bottone salgono a cascata
+// con gli stessi valori di Minimal (14 px, sfocatura 4 px, 640 ms, 70 ms tra uno e l'altro).
+// Step già visto: niente cascata, tutto insieme e breve; tornando indietro arriva dall'alto.
 export const V2_TIMING = {
   start: 110,       // ms: lascia uscire prima la schermata precedente (esce in 180 ms)
   firstLoad: 60,    // ms: al primo caricamento
-  stagger: 50,      // ms tra un elemento e il successivo
-  duration: 560,
-  distance: 32,     // px di scorrimento orizzontale
+  title: 60,        // ms tra occhiello e titolo
+  itemsAfterTitle: TIMING.itemsAfterBlockTitle,
+  stagger: TIMING.itemStagger,
+  duration: 640,
+  distance: 14,     // px dal basso
+  blur: 4,
+  seenDuration: 360,
+  seenDistance: 8,
   mascot: 380,
   ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
 };
 
-function playIntroV2(root, { dir, navigated }) {
+function playIntroV2(root, { first, dir, navigated }) {
   const T = V2_TIMING;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const start = navigated ? T.start : T.firstLoad;
   const mascot = root.querySelector('[data-mascot]');
-  const text = root.querySelector('[data-intro-text]');
-  const items = [text, ...root.querySelectorAll('[data-reveal]')].filter(Boolean);
+  const eyebrow = root.querySelector('[data-eyebrow]');
+  const title = root.querySelector('[data-title]');
+  const items = [...root.querySelectorAll('[data-reveal]')];
+  const all = [eyebrow, title, ...items].filter(Boolean);
   const run = (el, kf, opts) => el.animate(kf, { fill: 'backwards', easing: T.ease, ...opts });
   if (reduce) {
-    [mascot, ...items].filter(Boolean).forEach((el) => run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 0 }));
+    [mascot, ...all].filter(Boolean).forEach((el) => run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 0 }));
     return 200;
   }
   if (mascot?.dataset.mascot === 'c') playMascotC(mascot, start - 30); // finale: entrata + gesto + accento (versione C)
   else if (mascot) run(mascot, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], { duration: T.mascot, delay: start - 30 });
-  items.forEach((el, i) => run(el,
-    [{ opacity: 0, transform: `translateX(${dir * T.distance}px)`, filter: 'blur(3px)' },
-     { opacity: 1, transform: 'translateX(0)', filter: 'blur(0)' }],
-    { duration: T.duration, delay: start + i * T.stagger }));
-  return start + items.length * T.stagger + T.duration;
+
+  const rise = (el, y, blur, duration, delay) => run(el,
+    [{ opacity: 0, transform: `translateY(${y}px)`, filter: `blur(${blur}px)` },
+     { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }], { duration, delay });
+
+  if (!first) {
+    all.forEach((el) => rise(el, dir * T.seenDistance, 2, T.seenDuration, start));
+    return start + T.seenDuration;
+  }
+  if (eyebrow) rise(eyebrow, T.distance, T.blur, T.duration, start);
+  const titleAt = start + (eyebrow ? T.title : 0);
+  if (title) rise(title, T.distance, T.blur, T.duration, titleAt);
+  const itemsAt = title ? titleAt + T.itemsAfterTitle : start;
+  items.forEach((el, i) => rise(el, T.distance, T.blur, T.duration, itemsAt + i * T.stagger));
+  return itemsAt + items.length * T.stagger + T.duration;
 }

@@ -34,7 +34,7 @@ html[data-ui="immo"] .mascot .mc-mask > img { left: 0; top: 0; }
 
 /* ---------- Passaggio tra step ----------
    La schermata non scorre tutta come un carosello: il cerchio della mascotte resta dov'è e cambia in dissolvenza,
-   i contenuti di quella che esce scivolano di 20 px verso il lato opposto e spariscono, quelli nuovi arrivano a cascata
+   i contenuti di quella che esce salgono di 8 px e spariscono, quelli nuovi salgono dal basso a cascata come in Minimal
    (js/core/motion.js, playIntroV2). --dir: 1 avanti, -1 indietro. */
 /* schermate trasparenti: quella nuova non copre di colpo quella che esce, le due si incrociano in dissolvenza */
 html[data-ui="immo"] .screen { background: transparent; }
@@ -47,7 +47,7 @@ html[data-ui="immo"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 180
   to   { opacity: 0; transform: translate(0, var(--sy, 0px)); }
 }
 @keyframes v2ItemOut {
-  to { transform: translateX(calc(var(--dir, 1) * -20px)); filter: blur(2px); }
+  to { transform: translateY(calc(var(--dir, 1) * -8px)); filter: blur(2px); }
 }
 
 /* ---------- Sirena del 100% (v2): l'emoji 🚨 vera, con la lampada che gira dentro ----------
